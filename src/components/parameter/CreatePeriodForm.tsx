@@ -141,12 +141,6 @@ export default function CreatePeriodForm({ surveyId }: { surveyId?: number }) {
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Create Period</h1>
-      <p className="text-sm text-muted-foreground">
-        Periode digunakan bersama oleh konfigurasi section. Unique tahun–quarter
-        juga mencakup baris soft delete di database; data lama tidak otomatis
-        dipulihkan dengan create baru.
-      </p>
-
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (
         <ParameterWriteNotice

@@ -160,13 +160,7 @@ export default function CreateMethodForm({
   };
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
-      <h1 className="text-2xl font-bold">Create Method</h1>
-      <p className="text-sm text-muted-foreground">
-        Formula belum dievaluasi backend dan tidak dapat dipilih sebagai metode
-        baru. Configuration JSON belum digunakan computeScore(); pengaturan
-        tersebut tidak diedit di form ini. Belum ada aturan satu default aktif.
-      </p>
-
+      <h1 className="text-2xl font-bold">Create Method Scoring</h1>
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (
         <ParameterWriteNotice
@@ -182,7 +176,9 @@ export default function CreateMethodForm({
       )}
       <ParameterFields
         values={values}
-        fields={methodFields.map((field) =>
+        fields={methodFields.filter((field) =>
+          !((field.name === "is_default" || field.name === "is_active") && emptyMethod[field.name] === true),
+        ).map((field) =>
           field.name === "survey_module_id"
             ? {
                 ...field,
@@ -193,7 +189,7 @@ export default function CreateMethodForm({
                   label: item.title + " (" + item.code + ")",
                 })),
               }
-            : field,
+            : { ...field, help: field.name === "is_default" ? undefined : field.help },
         )}
         errors={errors}
         disabled={pending || saved}

@@ -12,7 +12,7 @@ import {
   parameterValidationErrors,
 } from "./ParameterFeedback";
 import type { ParameterAttempt } from "./ParameterFeedback";
-import { useUpdateParameter } from "@/hooks/useParameterPenilaian";
+import { useSurveyContexts, useUpdateParameter } from "@/hooks/useParameterPenilaian";
 import {
   assertParameterAccess,
   canManageParameters,
@@ -42,6 +42,11 @@ export default function UpdateMethodForm({
 }) {
   const router = useRouter();
   const mutation = useUpdateParameter("methods", method.id);
+  const surveys = useSurveyContexts();
+  const [initialFlags] = useState(() => ({
+    is_default: method.is_default,
+    is_active: method.is_active,
+  }));
   const [values, setValues] = useState<MethodValues>(() =>
     methodValues(method),
   );
@@ -59,6 +64,16 @@ export default function UpdateMethodForm({
     };
   }, []);
   const pending = mutation.isPending || checking;
+  const surveyOptions = (surveys.data?.data ?? []).map((item) => ({
+    value: String(item.id),
+    label: item.title + " (" + item.code + ")",
+  }));
+  if (!surveyOptions.some((item) => item.value === values.survey_module_id)) {
+    surveyOptions.push({
+      value: values.survey_module_id,
+      label: "Survey Module #" + values.survey_module_id + " (pilihan tersimpan)",
+    });
+  }
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (running.current || pending || attempt || saved) return;
@@ -69,6 +84,15 @@ export default function UpdateMethodForm({
       const parsed = updateMethodSchema.safeParse(values);
       if (!parsed.success) {
         setErrors(parameterValidationErrors(parsed.error));
+        return;
+      }
+      if (
+        parsed.data.survey_module_id !== baseline.current.survey_module_id &&
+        (!surveys.data || surveys.error || !surveys.data.data.some(
+          (item) => item.id === Number(parsed.data.survey_module_id),
+        ))
+      ) {
+        setErrors({ survey_module_id: "Survey Module belum dapat diverifikasi. Muat ulang pilihan sebelum mengganti Survey Module." });
         return;
       }
       if (
@@ -111,7 +135,7 @@ export default function UpdateMethodForm({
         router.push(
           parameterLink(
             parameterRoot + "/scoring/" + method.id,
-            method.survey_module_id,
+            result.response.data.survey_module_id,
             periodId,
           ),
         );
@@ -121,7 +145,7 @@ export default function UpdateMethodForm({
           setAttempt({
             payload: snapshot,
             id: method.id,
-            filters: { survey_module_id: method.survey_module_id },
+            filters: { survey_module_id: Number(parsed.data.survey_module_id) },
             message: error.message,
           });
         else setErrors(parameterRequestErrors(error));
@@ -162,18 +186,20 @@ export default function UpdateMethodForm({
   };
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
-      <h1 className="text-2xl font-bold">Update Method</h1>
-      <p className="text-sm text-muted-foreground">
-        Formula belum dievaluasi backend dan tidak dapat dipilih sebagai metode
-        baru. Configuration JSON belum digunakan computeScore(); pengaturan
-        tersebut tidak diedit di form ini. Belum ada aturan satu default aktif.
-      </p>
+      <h1 className="text-2xl font-bold">Update Method Scoring</h1>
       <p role="status" className="text-sm">
         Formula tersimpan: {method.formula ?? "—"}. Configuration tersimpan:{" "}
         {JSON.stringify(method.configuration)}. Keduanya dipertahankan jika
         tidak diubah.
       </p>
       {errors.root && <p role="alert">{errors.root}</p>}
+      {surveys.isLoading && <p role="status">Memuat pilihan Survey Module...</p>}
+      {surveys.error && (
+        <div role="alert" className="space-y-2">
+          <p>Pilihan Survey Module gagal dimuat. Pilihan existing dan draft tetap dipertahankan.</p>
+          <Button type="button" variant="outline" disabled={pending || surveys.isFetching} onClick={() => { void surveys.refetch(); }}>Coba lagi</Button>
+        </div>
+      )}
       {attempt && (
         <ParameterWriteNotice
           attempt={attempt}
@@ -188,7 +214,18 @@ export default function UpdateMethodForm({
       )}
       <ParameterFields
         values={values}
-        fields={methodFields}
+        fields={methodFields.filter((field) =>
+          !((field.name === "is_default" || field.name === "is_active") && initialFlags[field.name] === true),
+        ).map((field) =>
+          field.name === "survey_module_id"
+            ? {
+                ...field,
+                kind: "select" as const,
+                readOnly: !surveys.data || !!surveys.error || !!attempt,
+                options: surveyOptions,
+              }
+            : { ...field, help: field.name === "is_default" ? undefined : field.help },
+        )}
         errors={errors}
         disabled={pending || saved}
         onChange={(name, value) =>

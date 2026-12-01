@@ -1,16 +1,17 @@
 import type {
   ParameterFilters,
   ParameterResource,
-} from "@/types/parameterPenilaian";
+} from "@/types/parameterPenilaian"
 import {
   getParameterDetail,
   getParameterList,
   parameterPayloadMatches,
-} from "@/services/parameterPenilaian.services";
-import { assertParameterAccess } from "@/lib/parameterAuthorization";
-import { captureSession, requestInSession } from "@/lib/session";
+} from "@/services/parameterPenilaian.services"
+import { assertParameterAccess } from "@/lib/parameterAuthorization"
+import { captureSession, requestInSession } from "@/lib/session"
 
 export const parameterRoot = "/parameterPenilaian";
+
 export const parameterLabels: Record<ParameterResource, string> = {
   sections: "Section Parameter",
   configurations: "Konfigurasi Periode",
@@ -20,6 +21,7 @@ export const parameterLabels: Record<ParameterResource, string> = {
   methods: "Metode Scoring",
   ranges: "Rentang Scoring",
 };
+
 export const parameterRoute: Record<ParameterResource, string> = {
   sections: "sections",
   configurations: "configurations",
@@ -29,6 +31,7 @@ export const parameterRoute: Record<ParameterResource, string> = {
   methods: "scoring",
   ranges: "ranges",
 };
+
 export function parameterId(value: string | string[] | null | undefined) {
   return typeof value === "string" &&
     /^[1-9]\d*$/.test(value) &&
@@ -36,6 +39,7 @@ export function parameterId(value: string | string[] | null | undefined) {
     ? Number(value)
     : NaN;
 }
+
 export function parameterLink(
   path: string,
   surveyId?: number,
@@ -48,11 +52,13 @@ export function parameterLink(
     params.set("period", String(periodId));
   return params.size ? path + "?" + params.toString() : path;
 }
+
 export function parameterText(value: unknown): string {
   if (value == null) return "—";
   if (typeof value === "boolean") return value ? "Active" : "Inactive";
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
+
 export async function checkParameterResult(
   resource: ParameterResource,
   payload: object,

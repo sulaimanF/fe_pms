@@ -1,46 +1,46 @@
-"use client";
+"use client"
 
-import { Fragment } from "react";
-import { useParams } from "next/navigation";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Fragment } from "react"
+import { useParams } from "next/navigation"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import {
   useParameterDetail,
   useParameterList,
   useSurveyContexts,
-} from "@/hooks/useParameterPenilaian";
-import { useSessionQuery } from "@/hooks/useAuth";
-import { ParameterReadBoundary } from "./ParameterFeedback";
+} from "@/hooks/useParameterPenilaian"
+import { useSessionQuery } from "@/hooks/useAuth"
+import { ParameterReadBoundary } from "./ParameterFeedback"
 import {
   useParameterContext,
   ParameterContextSelectors,
-} from "./ParameterNavigation";
+} from "./ParameterNavigation"
 import ParameterCollection, {
   ParameterAttributes,
-} from "./ParameterCollection";
+} from "./ParameterCollection"
 import {
   parameterId,
   parameterLink,
   parameterRoot,
-} from "@/lib/parameterPenilaian";
+} from "@/lib/parameterPenilaian"
 import type {
   ParameterEntities,
   ParameterResource,
-} from "@/types/parameterPenilaian";
-import CreateSectionForm from "./CreateSectionForm";
-import UpdateSectionForm from "./UpdateSectionForm";
-import CreateConfigurationForm from "./CreateConfigurationForm";
-import UpdateConfigurationForm from "./UpdateConfigurationForm";
-import CreatePeriodForm from "./CreatePeriodForm";
-import UpdatePeriodForm from "./UpdatePeriodForm";
-import CreateQuestionForm from "./CreateQuestionForm";
-import UpdateQuestionForm from "./UpdateQuestionForm";
-import CreateOptionForm from "./CreateOptionForm";
-import UpdateOptionForm from "./UpdateOptionForm";
-import CreateMethodForm from "./CreateMethodForm";
-import UpdateMethodForm from "./UpdateMethodForm";
-import CreateRangeForm from "./CreateRangeForm";
-import UpdateRangeForm from "./UpdateRangeForm";
+} from "@/types/parameterPenilaian"
+import CreateSectionForm from "./CreateSectionForm"
+import UpdateSectionForm from "./UpdateSectionForm"
+import CreateConfigurationForm from "./CreateConfigurationForm"
+import UpdateConfigurationForm from "./UpdateConfigurationForm"
+import CreatePeriodForm from "./CreatePeriodForm"
+import UpdatePeriodForm from "./UpdatePeriodForm"
+import CreateQuestionForm from "./CreateQuestionForm"
+import UpdateQuestionForm from "./UpdateQuestionForm"
+import CreateOptionForm from "./CreateOptionForm"
+import UpdateOptionForm from "./UpdateOptionForm"
+import CreateMethodForm from "./CreateMethodForm"
+import UpdateMethodForm from "./UpdateMethodForm"
+import CreateRangeForm from "./CreateRangeForm"
+import UpdateRangeForm from "./UpdateRangeForm"
 
 function EntityReader<K extends ParameterResource>({
   resource,
@@ -72,6 +72,7 @@ function EntityReader<K extends ParameterResource>({
     </ParameterReadBoundary>
   );
 }
+
 function Back({ href }: { href: string }) {
   return (
     <Button asChild variant="outline">
@@ -79,6 +80,7 @@ function Back({ href }: { href: string }) {
     </Button>
   );
 }
+
 export function SectionsPage() {
   const { surveyId, periodId } = useParameterContext();
   return (
@@ -123,7 +125,6 @@ export function MethodsPage() {
           surveyId={surveyId}
           periodId={periodId}
           createPath={parameterRoot + "/scoring/create"}
-          description="Scoring umum terpisah dari bobot section internal_score. Formula belum dievaluasi backend."
         />
       ) : (
         <p>Pilih Survey Module untuk melihat metode scoring.</p>
@@ -310,10 +311,6 @@ export function PeriodDetailPage() {
               Edit Periode
             </Link>
           </Button>
-          <p>
-            Konfigurasi per periode dikelola dari detail section. Status closed
-            belum mengunci konfigurasi di backend.
-          </p>
         </div>
       )}
     </EntityReader>

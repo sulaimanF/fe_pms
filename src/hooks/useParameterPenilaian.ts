@@ -1,17 +1,17 @@
-"use client";
+"use client"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { QueryClient } from "@tanstack/react-query";
-import { useRef } from "react";
-import { useSessionQuery } from "@/hooks/useAuth";
-import { useParameterAccess } from "@/hooks/useParameterAccess";
-import { sessionQueryKey } from "@/lib/queryClient";
-import { assertSession, requestInSession } from "@/lib/session";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import type { QueryClient } from "@tanstack/react-query"
+import { useRef } from "react"
+import { useSessionQuery } from "@/hooks/useAuth"
+import { useParameterAccess } from "@/hooks/useParameterAccess"
+import { sessionQueryKey } from "@/lib/queryClient"
+import { assertSession, requestInSession } from "@/lib/session"
 import {
   assertParameterAccess,
   canManageParameters,
-} from "@/lib/parameterAuthorization";
-import { isValidEntityId } from "@/lib/managementApi";
+} from "@/lib/parameterAuthorization"
+import { isValidEntityId } from "@/lib/managementApi"
 import {
   createParameter,
   deleteParameter,
@@ -19,13 +19,13 @@ import {
   getParameterList,
   getSurveyContexts,
   updateParameter,
-} from "@/services/parameterPenilaian.services";
-import type { ApiResponse } from "@/types/common";
+} from "@/services/parameterPenilaian.services"
+import type { ApiResponse } from "@/types/common"
 import type {
   ParameterFilters,
   ParameterRequests,
   ParameterResource,
-} from "@/types/parameterPenilaian";
+} from "@/types/parameterPenilaian"
 
 export function useSurveyContexts() {
   const session = useSessionQuery(),
@@ -41,6 +41,7 @@ export function useSurveyContexts() {
       }),
   });
 }
+
 export function useParameterList<K extends ParameterResource>(
   resource: K,
   filters: ParameterFilters = {},
@@ -71,6 +72,7 @@ export function useParameterList<K extends ParameterResource>(
       }),
   });
 }
+
 export function useParameterDetail<K extends ParameterResource>(
   resource: K,
   id: number,
@@ -90,6 +92,7 @@ export function useParameterDetail<K extends ParameterResource>(
       }),
   });
 }
+
 const dependencies: Record<ParameterResource, readonly ParameterResource[]> = {
   sections: ["sections", "questions", "configurations"],
   configurations: ["configurations", "sections"],
@@ -99,6 +102,7 @@ const dependencies: Record<ParameterResource, readonly ParameterResource[]> = {
   methods: ["methods", "ranges"],
   ranges: ["ranges", "methods"],
 };
+
 export async function synchronizeParameters(
   client: QueryClient,
   sessionId: number,
@@ -132,6 +136,7 @@ export async function synchronizeParameters(
     { throwOnError: true },
   );
 }
+
 function useParameterMutation<I, T>(
   resource: ParameterResource,
   execute: (input: I) => Promise<ApiResponse<T>>,
@@ -165,6 +170,7 @@ function useParameterMutation<I, T>(
     },
   });
 }
+
 export function useCreateParameter<K extends ParameterResource>(
   resource: K,
   parentId?: number,
@@ -179,6 +185,7 @@ export function useCreateParameter<K extends ParameterResource>(
     return createParameter(resource, payload, parentId);
   });
 }
+
 export function useUpdateParameter<K extends ParameterResource>(
   resource: K,
   id: number,
@@ -198,6 +205,7 @@ export function useUpdateParameter<K extends ParameterResource>(
     },
   );
 }
+
 export function useDeleteParameter(resource: ParameterResource) {
   return useParameterMutation(resource, (id: number) =>
     deleteParameter(resource, id),

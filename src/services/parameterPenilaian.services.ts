@@ -1,12 +1,12 @@
-import axios from "axios";
-import api from "@/lib/axios";
+import axios from "axios"
+import api from "@/lib/axios"
 import {
   assertApiSuccess,
   assertEntityResponse,
   collectPages,
   isValidEntityId,
-} from "@/lib/managementApi";
-import type { ApiResponse } from "@/types/common";
+} from "@/lib/managementApi"
+import type { ApiResponse } from "@/types/common"
 import type {
   ParameterEntities,
   ParameterFilters,
@@ -14,7 +14,7 @@ import type {
   ParameterResource,
   ParameterWrite,
   SurveyContext,
-} from "@/types/parameterPenilaian";
+} from "@/types/parameterPenilaian"
 
 const paths: Record<ParameterResource, string> = {
   sections: "/parameter-sections",
@@ -32,12 +32,14 @@ const nested: Partial<
   options: { path: "/questions", suffix: "options" },
   ranges: { path: "/scoring-methods", suffix: "ranges" },
 };
+
 function collectionPath(resource: ParameterResource, parentId?: number) {
   const relation = nested[resource];
   if (!relation) return paths[resource];
   if (!isValidEntityId(parentId)) throw new Error("Konteks induk tidak valid.");
   return `${relation.path}/${parentId}/${relation.suffix}`;
 }
+
 function assertRows<T extends { id: number }>(response: ApiResponse<T[]>) {
   assertApiSuccess(response);
   if (
@@ -47,6 +49,7 @@ function assertRows<T extends { id: number }>(response: ApiResponse<T[]>) {
     throw new Error("Respons daftar tidak valid.");
   return response;
 }
+
 export function getParameterList<K extends ParameterResource>(
   resource: K,
   filters: ParameterFilters = {},
@@ -68,6 +71,7 @@ export function getParameterList<K extends ParameterResource>(
     );
   return nested[resource] ? read() : collectPages((page) => read(page));
 }
+
 export function getSurveyContexts(signal?: AbortSignal) {
   return collectPages(async (page) =>
     assertRows(
@@ -80,6 +84,7 @@ export function getSurveyContexts(signal?: AbortSignal) {
     ),
   );
 }
+
 export async function getParameterDetail<K extends ParameterResource>(
   resource: K,
   id: number,
@@ -97,6 +102,7 @@ export async function getParameterDetail<K extends ParameterResource>(
   if (response.data.id !== id) throw new Error("Detail tidak sesuai ID.");
   return response;
 }
+
 export class ParameterUncertainError extends Error {
   constructor(public readonly entityId?: number) {
     super(
@@ -105,6 +111,7 @@ export class ParameterUncertainError extends Error {
     this.name = "ParameterUncertainError";
   }
 }
+
 function comparable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(comparable);
   if (value && typeof value === "object") {
@@ -120,6 +127,7 @@ function comparable(value: unknown): unknown {
   }
   return value;
 }
+
 const decimals = new Set([
   "weight",
   "target_score",
@@ -129,6 +137,7 @@ const decimals = new Set([
   "max_score",
   "score",
 ]);
+
 function decimalText(value: unknown) {
   return String(value)
     .replace(/^(-?)0+(?=\d)/, "$1")
@@ -136,6 +145,7 @@ function decimalText(value: unknown) {
     .replace(/\.$/, "")
     .replace(/^-0$/, "0");
 }
+
 export function parameterPayloadMatches(entity: object, payload: object) {
   const row = entity as Record<string, unknown>;
   return Object.entries(payload).every(([key, value]) => {
@@ -150,6 +160,7 @@ export function parameterPayloadMatches(entity: object, payload: object) {
     );
   });
 }
+
 const rejection = (error: unknown) =>
   axios.isAxiosError(error) &&
   !!error.response &&
@@ -161,6 +172,7 @@ export async function createParameter<K extends ParameterResource>(
 ) {
   return writeParameter(resource, payload, undefined, parentId);
 }
+
 export async function updateParameter<K extends ParameterResource>(
   resource: K,
   id: number,
@@ -168,6 +180,7 @@ export async function updateParameter<K extends ParameterResource>(
 ) {
   return writeParameter(resource, payload, id);
 }
+
 async function writeParameter<K extends ParameterResource>(
   resource: K,
   payload: Partial<ParameterRequests[K]>,
@@ -204,6 +217,7 @@ async function writeParameter<K extends ParameterResource>(
     throw new ParameterUncertainError(candidateId);
   }
 }
+
 export async function deleteParameter(resource: ParameterResource, id: number) {
   if (!isValidEntityId(id)) throw new Error("ID tidak valid.");
   try {

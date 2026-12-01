@@ -1,49 +1,50 @@
-"use client";
+"use client"
 
-import { useMemo, useRef, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import type { ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/components/ui/button";
+import { useMemo, useRef, useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+import type { ColumnDef } from "@tanstack/react-table"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import DataTables from "@/components/tables/DataTables";
-import DataTablesActions from "@/components/tables/DataTablesActions";
-import DataTablesSearch from "@/components/tables/DataTablesSearch";
-import ConfirmDialogs from "@/components/dialogs/ConfirmDialogs";
-import { useDataTable } from "@/hooks/useDataTable";
+} from "@/components/ui/dialog"
+import DataTables from "@/components/tables/DataTables"
+import DataTablesActions from "@/components/tables/DataTablesActions"
+import DataTablesSearch from "@/components/tables/DataTablesSearch"
+import ConfirmDialogs from "@/components/dialogs/ConfirmDialogs"
+import { useDataTable } from "@/hooks/useDataTable"
 import {
   useDeleteParameter,
   useParameterDetail,
   useParameterList,
-} from "@/hooks/useParameterPenilaian";
-import { useSessionQuery } from "@/hooks/useAuth";
-import { canManageParameters } from "@/lib/parameterAuthorization";
-import { captureSession, isCurrentSession } from "@/lib/session";
+} from "@/hooks/useParameterPenilaian"
+import { useSessionQuery } from "@/hooks/useAuth"
+import { canManageParameters } from "@/lib/parameterAuthorization"
+import { captureSession, isCurrentSession } from "@/lib/session"
 import {
   parameterLabels,
   parameterLink,
   parameterRoot,
   parameterRoute,
   parameterText,
-} from "@/lib/parameterPenilaian";
-import { ParameterUncertainError } from "@/services/parameterPenilaian.services";
+} from "@/lib/parameterPenilaian"
+import { ParameterUncertainError } from "@/services/parameterPenilaian.services"
 import {
   ParameterReadBoundary,
   parameterRequestErrors,
-} from "./ParameterFeedback";
+} from "./ParameterFeedback"
 import type {
   ParameterEntities,
   ParameterFilters,
   ParameterResource,
-} from "@/types/parameterPenilaian";
+} from "@/types/parameterPenilaian"
 
 type Row = ParameterEntities[ParameterResource];
+
 const columnsByResource: Record<
   ParameterResource,
   readonly [string, string][]
@@ -102,18 +103,85 @@ const columnsByResource: Record<
     ["sort_order", "Urutan"],
   ],
 };
+
+const hiddenDetailFields = new Set([
+  "id",
+  "created_at",
+  "update_at",
+  "updated_at",
+  "created_by",
+  "updated_by",
+  "deleted_at",
+  "questions",
+  "configurations",
+  "options",
+  "ranges",
+]);
+
+const detailLabels: Record<string, string> = {
+  code: "Kode",
+  name: "Nama",
+  description: "Deskripsi",
+  year: "Tahun",
+  quarter: "Triwulan",
+  start_date: "Tanggal Mulai",
+  end_date: "Tanggal Selesai",
+  status: "Status",
+  sort_order: "Urutan",
+  is_active: "Status Aktif",
+  survey_module_id: "ID Survey Module",
+  survey_module: "Survey Module",
+  parameter_section_id: "ID Section Parameter",
+  parameter_section: "Section Parameter",
+  assessment_period_id: "ID Periode Penilaian",
+  assessment_period: "Periode Penilaian",
+  question_id: "ID Pertanyaan",
+  scoring_method_id: "ID Metode Scoring",
+  questions_count: "Jumlah Pertanyaan",
+  options_count: "Jumlah Opsi",
+  ranges_count: "Jumlah Rentang Scoring",
+  weight: "Bobot",
+  target_score: "Target Skor",
+  minimum_score: "Skor Minimum",
+  maximum_score: "Skor Maksimum",
+  min_score: "Skor Minimum",
+  max_score: "Skor Maksimum",
+  type: "Jenis",
+  question_text: "Pertanyaan",
+  help_text: "Teks Bantuan",
+  placeholder: "Placeholder",
+  default_value: "Nilai Awal",
+  error_message: "Pesan Kesalahan",
+  settings: "Pengaturan",
+  validation_rules: "Aturan Validasi",
+  visible_if: "Kondisi Tampil",
+  required_if: "Kondisi Wajib",
+  is_required: "Wajib Diisi",
+  is_dynamic: "Dinamis",
+  label: "Label",
+  value: "Nilai",
+  score: "Skor",
+  method_type: "Metode Scoring",
+  formula: "Formula",
+  configuration: "Konfigurasi",
+  is_default: "Metode Default",
+  color: "Warna",
+};
+
 function detailFields(row: Row) {
   return Object.entries(row).filter(
-    ([key]) =>
-      !["questions", "configurations", "options", "ranges"].includes(key),
+    ([key]) => !hiddenDetailFields.has(key),
   );
 }
+
 export function ParameterAttributes({ row }: { row: Row }) {
   return (
     <dl className="grid gap-3 rounded-md border p-4 sm:grid-cols-2">
       {detailFields(row).map(([key, value]) => (
         <div key={key}>
-          <dt className="font-medium">{key}</dt>
+          <dt className="font-medium">
+            {detailLabels[key] ?? key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}
+          </dt>
           <dd className="break-words whitespace-pre-wrap">
             {parameterText(value)}
           </dd>
@@ -122,6 +190,7 @@ export function ParameterAttributes({ row }: { row: Row }) {
     </dl>
   );
 }
+
 function Details({
   resource,
   id,
@@ -160,6 +229,7 @@ function Details({
     </Dialog>
   );
 }
+
 export default function ParameterCollection({
   resource,
   filters = {},
@@ -374,9 +444,11 @@ export default function ParameterCollection({
         }}
         title={"Hapus " + parameterLabels[resource] + "?"}
         description={
-          resource === "ranges"
-            ? "Rentang scoring dihapus permanen sesuai kontrak backend."
-            : "Backend memakai soft delete. Kode/identitas unik tetap dapat tertahan; relasi tidak otomatis dihapus seluruhnya."
+          resource === "periods"
+            ? undefined
+            : resource === "ranges"
+              ? "Rentang scoring dihapus permanen sesuai kontrak backend."
+              : "Backend memakai soft delete. Kode/identitas unik tetap dapat tertahan; relasi tidak otomatis dihapus seluruhnya."
         }
         onConfirm={() => {
           void remove();

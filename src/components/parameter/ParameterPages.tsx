@@ -87,9 +87,12 @@ export function SectionsPage() {
     <ParameterContextSelectors>
       {Number.isSafeInteger(surveyId) ? (
         <ParameterCollection
-          key={"sections:" + surveyId}
+          key={"sections:" + surveyId + ":" + (Number.isSafeInteger(periodId) ? periodId : "all")}
           resource="sections"
-          filters={{ survey_module_id: surveyId }}
+          filters={{
+            survey_module_id: surveyId,
+            assessment_period_id: Number.isSafeInteger(periodId) ? periodId : undefined,
+          }}
           surveyId={surveyId}
           periodId={periodId}
           createPath={parameterRoot + "/sections/create"}
@@ -182,7 +185,9 @@ export function SectionDetailPage() {
             Survey Module:{" "}
             {section.survey_module?.title ?? section.survey_module_id}. Konteks
             periode: {Number.isSafeInteger(periodId) ? periodId : "semua"}.
-            Konfigurasi ditampilkan untuk seluruh periode.
+            {Number.isSafeInteger(periodId)
+              ? "Hanya konfigurasi aktif pada periode terpilih yang ditampilkan."
+              : "Konfigurasi aktif ditampilkan untuk seluruh periode."}
           </p>
           <Button asChild className="bg-blue-600 hover:bg-blue-700">
             <Link
@@ -197,8 +202,13 @@ export function SectionDetailPage() {
           </Button>
           <ParameterAttributes row={section} />
           <ParameterCollection
+            key={"configurations:" + id + ":" + (Number.isSafeInteger(periodId) ? periodId : "all")}
             resource="configurations"
-            filters={{ parentId: id }}
+            filters={{
+              parentId: id,
+              assessment_period_id: Number.isSafeInteger(periodId) ? periodId : undefined,
+              is_active: true,
+            }}
             surveyId={section.survey_module_id}
             periodId={periodId}
             createPath={

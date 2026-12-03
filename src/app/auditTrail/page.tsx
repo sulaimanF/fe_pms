@@ -120,7 +120,7 @@ function AuditTrailContent() {
         <DataTables
           table={table}
           title="Audit Trail"
-          description="Riwayat aktivitas yang dicatat backend, diurutkan dari timestamp terbaru."
+          description="Riwayat aktivitas yang dicatat diurutkan dari timestamp terbaru."
           headerClassName="bg-[#f3f3f3]"
           loading={!query.data}
           pagination={!!query.data && !outsidePage}

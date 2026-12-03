@@ -50,9 +50,10 @@ export function useParameterList<K extends ParameterResource>(
   const session = useSessionQuery(),
     access = useParameterAccess();
   const valid =
-    Object.values(filters).every(
+    [filters.survey_module_id, filters.parameter_section_id, filters.assessment_period_id, filters.parentId].every(
       (value) => value === undefined || isValidEntityId(value),
     ) &&
+    (filters.is_active === undefined || typeof filters.is_active === "boolean") &&
     (!["configurations", "options", "ranges"].includes(resource) ||
       isValidEntityId(filters.parentId));
   return useQuery({

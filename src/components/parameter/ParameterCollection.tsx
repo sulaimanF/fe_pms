@@ -32,7 +32,7 @@ import {
   parameterRoute,
   parameterText,
 } from "@/lib/parameterPenilaian"
-import { ParameterUncertainError } from "@/services/parameterPenilaian.services"
+import { ParameterPeriodFilterError, ParameterUncertainError } from "@/services/parameterPenilaian.services"
 import {
   ParameterReadBoundary,
   parameterRequestErrors,
@@ -396,6 +396,16 @@ export default function ParameterCollection({
       if (mounted.current && isCurrentSession(context)) setChecking(false);
     }
   };
+  if (query.error instanceof ParameterPeriodFilterError) {
+    return (
+      <div role="alert" className="space-y-2 rounded-md border p-4">
+        <p>{query.error.message}</p>
+        <Button type="button" variant="outline" disabled={query.isFetching} onClick={() => { void query.refetch(); }}>
+          Coba lagi
+        </Button>
+      </div>
+    );
+  }
   return (
     <ParameterReadBoundary
       data={query.data}

@@ -245,6 +245,8 @@ export type ParameterResource = keyof ParameterEntities;
 export type ParameterFilters = {
   survey_module_id?: number;
   parameter_section_id?: number;
+  assessment_period_id?: number;
+  is_active?: boolean;
   parentId?: number;
 };
 

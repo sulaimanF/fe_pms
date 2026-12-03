@@ -50,6 +50,13 @@ function assertRows<T extends { id: number }>(response: ApiResponse<T[]>) {
   return response;
 }
 
+export class ParameterPeriodFilterError extends Error {
+  constructor() {
+    super("Hasil filter periode belum dapat diverifikasi dari backend. Daftar Section untuk periode ini belum dapat ditampilkan.");
+    this.name = "ParameterPeriodFilterError";
+  }
+}
+
 export function getParameterList<K extends ParameterResource>(
   resource: K,
   filters: ParameterFilters = {},
@@ -59,9 +66,12 @@ export function getParameterList<K extends ParameterResource>(
   const params = {
     survey_module_id: filters.survey_module_id,
     parameter_section_id: filters.parameter_section_id,
+    ...(resource === "sections" && filters.assessment_period_id !== undefined
+      ? { assessment_period_id: filters.assessment_period_id }
+      : {}),
   };
-  const read = async (page?: number) =>
-    assertRows(
+  const read = async (page?: number) => {
+    const response = assertRows(
       (
         await api.get<ApiResponse<ParameterEntities[K][]>>(url, {
           signal,
@@ -69,6 +79,35 @@ export function getParameterList<K extends ParameterResource>(
         })
       ).data,
     );
+    if (resource === "sections" && filters.assessment_period_id !== undefined) {
+      // The BE filter patch must return the matching active configurations.
+      // Older BE versions ignore unknown query params; do not silently show an
+      // unfiltered list as if it had been filtered by period.
+      const verified = response.data.every((section) => {
+        const configurations = "configurations" in section ? section.configurations : undefined;
+        return Array.isArray(configurations) && configurations.some((configuration: unknown) =>
+          configuration !== null && typeof configuration === "object" &&
+          "assessment_period_id" in configuration && configuration.assessment_period_id === filters.assessment_period_id &&
+          "is_active" in configuration && configuration.is_active === true,
+        );
+      });
+      if (!verified) throw new ParameterPeriodFilterError();
+    }
+    if (resource === "configurations") {
+      // This endpoint already returns the complete, non-paginated collection.
+      // Filter locally without depending on a new configuration endpoint contract.
+      return {
+        ...response,
+        data: response.data.filter((configuration) =>
+          (filters.assessment_period_id === undefined ||
+            ("assessment_period_id" in configuration && configuration.assessment_period_id === filters.assessment_period_id)) &&
+          (filters.is_active === undefined ||
+            ("is_active" in configuration && configuration.is_active === filters.is_active)),
+        ),
+      };
+    }
+    return response;
+  };
   return nested[resource] ? read() : collectPages((page) => read(page));
 }
 

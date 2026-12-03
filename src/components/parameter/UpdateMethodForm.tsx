@@ -187,14 +187,9 @@ export default function UpdateMethodForm({
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Update Method Scoring</h1>
-      <p role="status" className="text-sm">
-        Formula tersimpan: {method.formula ?? "—"}. Configuration tersimpan:{" "}
-        {JSON.stringify(method.configuration)}. Keduanya dipertahankan jika
-        tidak diubah.
-      </p>
       {errors.root && <p role="alert">{errors.root}</p>}
       {surveys.isLoading && <p role="status">Memuat pilihan Survey Module...</p>}
-      {surveys.error && (
+      {surveys.isError && (
         <div role="alert" className="space-y-2">
           <p>Pilihan Survey Module gagal dimuat. Pilihan existing dan draft tetap dipertahankan.</p>
           <Button type="button" variant="outline" disabled={pending || surveys.isFetching} onClick={() => { void surveys.refetch(); }}>Coba lagi</Button>

@@ -473,11 +473,14 @@ export function MethodDetailPage() {
               masih fallback ke sum. Metode tidak diubah otomatis.
             </p>
           )}
-          <ParameterAttributes row={method} />
-          <p>
-            Configuration JSON disimpan backend tetapi belum digunakan
-            computeScore(). Tidak ada evaluator scoring di FE.
-          </p>
+          <ParameterAttributes
+            row={method}
+            hiddenFields={["survey_module", "sort_order", "is_default"]}
+            labels={{ survey_module_id: "Survey Module" }}
+            displayValues={{
+              survey_module_id: method.survey_module?.title ?? "Judul Survey Module tidak tersedia",
+            }}
+          />
           <Button asChild className="bg-blue-600 hover:bg-blue-700">
             <Link
               href={parameterLink(
@@ -495,7 +498,6 @@ export function MethodDetailPage() {
             surveyId={method.survey_module_id}
             periodId={periodId}
             createPath={parameterRoot + "/scoring/" + id + "/ranges/create"}
-            description="Batas minimum/maksimum inklusif. Backend belum melarang overlap rentang."
           />
         </div>
       )}

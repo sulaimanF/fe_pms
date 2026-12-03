@@ -148,11 +148,6 @@ export default function CreateRangeForm({
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Create Range</h1>
-      <p className="text-sm text-muted-foreground">
-        Rentang disimpan pada metode scoring terkait. Backend mewajibkan
-        maksimum ≥ minimum, tetapi belum melarang overlap; form ini tidak
-        menambahkan aturan bisnis tersebut.
-      </p>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (

@@ -121,6 +121,7 @@ export interface ParameterOption extends Entity {
 
 export interface ScoringMethod extends Entity {
   survey_module_id: number;
+  survey_module?: Pick<SurveyContext, "id" | "title" | "code"> | null;
   code: string;
   name: string;
   method_type: ScoringType;

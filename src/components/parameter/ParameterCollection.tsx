@@ -174,16 +174,26 @@ function detailFields(row: Row) {
   );
 }
 
-export function ParameterAttributes({ row }: { row: Row }) {
+export function ParameterAttributes({
+  row,
+  hiddenFields = [],
+  labels = {},
+  displayValues = {},
+}: {
+  row: Row;
+  hiddenFields?: readonly string[];
+  labels?: Readonly<Record<string, string>>;
+  displayValues?: Readonly<Record<string, unknown>>;
+}) {
   return (
     <dl className="grid gap-3 rounded-md border p-4 sm:grid-cols-2">
-      {detailFields(row).map(([key, value]) => (
+      {detailFields(row).filter(([key]) => !hiddenFields.includes(key)).map(([key, value]) => (
         <div key={key}>
           <dt className="font-medium">
-            {detailLabels[key] ?? key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}
+            {labels[key] ?? detailLabels[key] ?? key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}
           </dt>
           <dd className="break-words whitespace-pre-wrap">
-            {parameterText(value)}
+            {parameterText(Object.hasOwn(displayValues, key) ? displayValues[key] : value)}
           </dd>
         </div>
       ))}
@@ -303,7 +313,7 @@ export default function ParameterCollection({
       <DataTablesActions
         variant="inline"
         row={row.original}
-        onView={view}
+        onView={resource === "ranges" ? undefined : view}
         onEdit={(item) => {
           if (canManageParameters() && !running.current)
             router.push(
@@ -444,11 +454,9 @@ export default function ParameterCollection({
         }}
         title={"Hapus " + parameterLabels[resource] + "?"}
         description={
-          resource === "periods"
+          resource === "periods" || resource === "ranges"
             ? undefined
-            : resource === "ranges"
-              ? "Rentang scoring dihapus permanen sesuai kontrak backend."
-              : "Backend memakai soft delete. Kode/identitas unik tetap dapat tertahan; relasi tidak otomatis dihapus seluruhnya."
+            : "Backend memakai soft delete. Kode/identitas unik tetap dapat tertahan; relasi tidak otomatis dihapus seluruhnya."
         }
         onConfirm={() => {
           void remove();

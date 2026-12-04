@@ -100,9 +100,9 @@ function SessionBoundary({ children }: { children: React.ReactNode }) {
           auth.isAuthenticated ||
           auth.token ||
           auth.user ||
-          auth.roles.length ||
-          auth.permissions.length ||
-          auth.menu.length
+          (Array.isArray(auth.roles) && auth.roles.length > 0) ||
+          (Array.isArray(auth.permissions) && auth.permissions.length > 0) ||
+          (Array.isArray(auth.menu) && auth.menu.length > 0)
         ) {
           await endSession({ reason: "external", context });
         }

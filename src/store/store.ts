@@ -1,7 +1,8 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
 import { persistReducer, persistStore } from "redux-persist";
-import storage from "redux-persist/lib/storage";
+import type { PersistMigrate } from "redux-persist";
+import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 import {
   getEndingToken,
   getSessionSnapshot,
@@ -17,6 +18,16 @@ function readPersistedAuth(value: string): PersistedAuth {
   const root = JSON.parse(value);
   return JSON.parse(root.auth);
 }
+
+const noopStorage = {
+  getItem: () => Promise.resolve(null),
+  setItem: () => Promise.resolve(),
+  removeItem: () => Promise.resolve(),
+};
+
+// Browser persistence stays in localStorage; server rendering needs no storage.
+const storage =
+  typeof window !== "undefined" ? createWebStorage("local") : noopStorage;
 
 const sessionStorage = {
   ...storage,
@@ -48,10 +59,50 @@ const rootReducer = combineReducers({
   auth: authReducer,
 });
 
+const migratePersistedAuth: PersistMigrate = async (state) => {
+  if (!state) return state;
+  const defaults = authReducer(undefined, { type: "@@session/rehydrate" });
+  const incoming = "auth" in state ? state.auth : undefined;
+  const saved =
+    incoming && typeof incoming === "object" && !Array.isArray(incoming)
+      ? (incoming as Record<string, unknown>)
+      : {};
+  const auth = { ...defaults, ...saved };
+  const capabilities = saved.capabilities;
+
+  // Root reconciliation replaces auth as a whole, so restore missing defaults here.
+  // These cached values never replace the existing backend session verification.
+  return {
+    ...state,
+    auth: {
+      ...auth,
+      roles: Array.isArray(auth.roles) ? auth.roles : [],
+      permissions:
+        Array.isArray(auth.permissions) &&
+        auth.permissions.every((code) => typeof code === "string")
+          ? auth.permissions
+          : [],
+      menu: Array.isArray(auth.menu) ? auth.menu : [],
+      capabilities: {
+        can_manage_user_bypass:
+          capabilities !== null &&
+          typeof capabilities === "object" &&
+          "can_manage_user_bypass" in capabilities &&
+          capabilities.can_manage_user_bypass === true,
+      },
+      isAuthenticated:
+        auth.isAuthenticated === true &&
+        typeof auth.token === "string" &&
+        auth.token.trim().length > 0,
+    },
+  };
+};
+
 const persistConfig = {
   key: "root",
   storage: sessionStorage,
   whitelist: ["auth"],
+  migrate: migratePersistedAuth,
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

@@ -7,32 +7,39 @@ const code: ParameterField = {
   required: true,
   maxLength: 50,
 };
+
 const name: ParameterField = {
   name: "name",
   label: "Nama",
   required: true,
   maxLength: 150,
 };
+
 const order: ParameterField = {
   name: "sort_order",
   label: "Urutan",
   required: true,
 };
+
 const active: ParameterField = {
   name: "is_active",
   label: "Aktif",
   kind: "boolean",
 };
+
 const survey: ParameterField = {
   name: "survey_module_id",
   label: "Survey Module",
   required: true,
   readOnly: true,
 };
+
 const conditionHelp =
   'JSON: {"question":"Q_CODE","operator":"equals","value":"YES"}, atau {"all":[...]} / {"any":[...]}. Pemeriksaan referensi lintas pertanyaan dilakukan backend saat publish.';
+
 const numericHelp =
   "Gunakan titik dan maksimal dua desimal. Nilai dikirim sebagai string numeric untuk menjaga presisi.";
+
 export const sectionFields: ParameterField[] = [
   survey,
   code,
@@ -47,6 +54,7 @@ export const sectionFields: ParameterField[] = [
     help: conditionHelp,
   },
 ];
+
 export const configurationFields: ParameterField[] = [
   {
     name: "assessment_period_id",
@@ -65,6 +73,7 @@ export const configurationFields: ParameterField[] = [
   { name: "maximum_score", label: "Maksimum", help: numericHelp },
   active,
 ];
+
 export const periodFields: ParameterField[] = [
   { name: "year", label: "Tahun", required: true },
   {
@@ -89,6 +98,7 @@ export const periodFields: ParameterField[] = [
     })),
   },
 ];
+
 export const questionFields: ParameterField[] = [
   survey,
   {
@@ -153,6 +163,7 @@ export const questionFields: ParameterField[] = [
     help: conditionHelp,
   },
 ];
+
 export const optionFields: ParameterField[] = [
   { ...code, required: false },
   { name: "label", label: "Label", required: true, maxLength: 255 },
@@ -161,6 +172,7 @@ export const optionFields: ParameterField[] = [
   order,
   active,
 ];
+
 export const methodFields: ParameterField[] = [
   survey,
   code,
@@ -185,6 +197,7 @@ export const methodFields: ParameterField[] = [
   active,
   order,
 ];
+
 export const rangeFields: ParameterField[] = [
   code,
   { name: "label", label: "Label", required: true, maxLength: 100 },

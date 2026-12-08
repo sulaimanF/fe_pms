@@ -1,36 +1,36 @@
-"use client";
+"use client"
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import ParameterFields from "./ParameterFields";
-import { sectionFields } from "./parameterFieldDefinitions";
+import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import ParameterFields from "./ParameterFields"
+import { sectionFields } from "./parameterFieldDefinitions"
 import {
   ParameterWriteNotice,
   parameterRequestErrors,
   parameterValidationErrors,
-} from "./ParameterFeedback";
-import type { ParameterAttempt } from "./ParameterFeedback";
-import { useCreateParameter } from "@/hooks/useParameterPenilaian";
+} from "./ParameterFeedback"
+import type { ParameterAttempt } from "./ParameterFeedback"
+import { useCreateParameter } from "@/hooks/useParameterPenilaian"
 import {
   assertParameterAccess,
   canManageParameters,
-} from "@/lib/parameterAuthorization";
-import { captureSession, isCurrentSession } from "@/lib/session";
+} from "@/lib/parameterAuthorization"
+import { captureSession, isCurrentSession } from "@/lib/session"
 import {
   checkParameterResult,
   parameterLink,
   parameterRoot,
-} from "@/lib/parameterPenilaian";
-import { ParameterUncertainError } from "@/services/parameterPenilaian.services";
+} from "@/lib/parameterPenilaian"
+import { ParameterUncertainError } from "@/services/parameterPenilaian.services"
 import {
   createSectionSchema,
   emptySection,
   buildSection,
-} from "@/validations/parameterPenilaianSchema";
-import type { SectionValues } from "@/validations/parameterPenilaianSchema";
-import type { SurveyContext } from "@/types/parameterPenilaian";
+} from "@/validations/parameterPenilaianSchema"
+import type { SectionValues } from "@/validations/parameterPenilaianSchema"
+import type { SurveyContext } from "@/types/parameterPenilaian"
 
 export default function CreateSectionForm({
   surveys,
@@ -161,10 +161,6 @@ export default function CreateSectionForm({
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Create Section</h1>
-      <p className="text-sm text-muted-foreground">
-        Section disimpan terlebih dahulu. Konfigurasi periode dan pertanyaan
-        ditambahkan dari detail menggunakan ID section yang sudah terkonfirmasi.
-      </p>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (
@@ -181,7 +177,7 @@ export default function CreateSectionForm({
       )}
       <ParameterFields
         values={values}
-        fields={sectionFields.map((field) =>
+        fields={sectionFields.filter((field) => field.name !== "visible_if").map((field) =>
           field.name === "survey_module_id"
             ? {
                 ...field,

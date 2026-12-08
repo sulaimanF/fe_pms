@@ -103,6 +103,7 @@ export function SectionsPage() {
     </ParameterContextSelectors>
   );
 }
+
 export function PeriodsPage() {
   const { surveyId, periodId } = useParameterContext();
   return (
@@ -116,6 +117,7 @@ export function PeriodsPage() {
     </ParameterContextSelectors>
   );
 }
+
 export function MethodsPage() {
   const { surveyId, periodId } = useParameterContext();
   return (
@@ -135,6 +137,7 @@ export function MethodsPage() {
     </ParameterContextSelectors>
   );
 }
+
 export function SectionCreatePage() {
   const surveys = useSurveyContexts(),
     { surveyId, periodId } = useParameterContext();
@@ -157,6 +160,7 @@ export function SectionCreatePage() {
     </ParameterReadBoundary>
   );
 }
+
 export function SectionUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -166,6 +170,7 @@ export function SectionUpdatePage() {
     </EntityReader>
   );
 }
+
 export function SectionDetailPage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -187,7 +192,7 @@ export function SectionDetailPage() {
             periode: {Number.isSafeInteger(periodId) ? periodId : "semua"}.
             {Number.isSafeInteger(periodId)
               ? "Hanya konfigurasi aktif pada periode terpilih yang ditampilkan."
-              : "Konfigurasi aktif ditampilkan untuk seluruh periode."}
+              : " Konfigurasi aktif ditampilkan untuk seluruh periode."}
           </p>
           <Button asChild className="bg-blue-600 hover:bg-blue-700">
             <Link
@@ -232,6 +237,7 @@ export function SectionDetailPage() {
     </EntityReader>
   );
 }
+
 export function ConfigurationCreatePage() {
   const id = parameterId(useParams().id),
     periods = useParameterList("periods"),
@@ -259,6 +265,7 @@ export function ConfigurationCreatePage() {
     </EntityReader>
   );
 }
+
 export function ConfigurationUpdatePage() {
   const id = parameterId(useParams().id);
   return (
@@ -283,10 +290,12 @@ export function ConfigurationUpdatePage() {
     </EntityReader>
   );
 }
+
 export function PeriodCreatePage() {
   const { surveyId } = useParameterContext();
   return <CreatePeriodForm surveyId={surveyId} />;
 }
+
 export function PeriodUpdatePage() {
   const id = parameterId(useParams().id),
     { surveyId } = useParameterContext();
@@ -296,6 +305,7 @@ export function PeriodUpdatePage() {
     </EntityReader>
   );
 }
+
 export function PeriodDetailPage() {
   const id = parameterId(useParams().id),
     { surveyId } = useParameterContext();
@@ -326,6 +336,7 @@ export function PeriodDetailPage() {
     </EntityReader>
   );
 }
+
 export function QuestionCreatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -337,6 +348,7 @@ export function QuestionCreatePage() {
     </EntityReader>
   );
 }
+
 export function QuestionUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -355,6 +367,7 @@ export function QuestionUpdatePage() {
     </EntityReader>
   );
 }
+
 export function QuestionDetailPage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -401,6 +414,7 @@ export function QuestionDetailPage() {
     </EntityReader>
   );
 }
+
 export function OptionCreatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -412,6 +426,7 @@ export function OptionCreatePage() {
     </EntityReader>
   );
 }
+
 export function OptionUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -431,6 +446,7 @@ export function OptionUpdatePage() {
     </EntityReader>
   );
 }
+
 export function MethodCreatePage() {
   const surveys = useSurveyContexts(),
     { surveyId, periodId } = useParameterContext();
@@ -453,6 +469,7 @@ export function MethodCreatePage() {
     </ParameterReadBoundary>
   );
 }
+
 export function MethodUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -462,6 +479,7 @@ export function MethodUpdatePage() {
     </EntityReader>
   );
 }
+
 export function MethodDetailPage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -514,6 +532,7 @@ export function MethodDetailPage() {
     </EntityReader>
   );
 }
+
 export function RangeCreatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -523,6 +542,7 @@ export function RangeCreatePage() {
     </EntityReader>
   );
 }
+
 export function RangeUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();

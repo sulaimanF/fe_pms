@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -501,12 +502,23 @@ export default function UserPermissionsDialog({ user, onClose }: Props) {
             />
             {fieldError("reason")}
             <label htmlFor="user-permission-expiry">Berlaku sampai (WIB)</label>
-            <Input
-              id="user-permission-expiry"
-              type="datetime-local"
-              step="1"
-              disabled={locked}
-              {...form.register("expires_at")}
+            <Controller
+              name="expires_at"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <DatePicker
+                  id="user-permission-expiry"
+                  label="Berlaku sampai (WIB)"
+                  withTime
+                  value={field.value}
+                  name={field.name}
+                  triggerRef={field.ref}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  disabled={locked}
+                  invalid={!!fieldState.error}
+                />
+              )}
             />
             {fieldError("expires_at")}
             <div className="flex flex-wrap justify-end gap-2">

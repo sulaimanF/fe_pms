@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -13,7 +14,7 @@ import {
 export interface ParameterField {
   name: string;
   label: string;
-  kind?: "text" | "textarea" | "date" | "boolean" | "select";
+  kind?: "text" | "textarea" | "date" | "date-picker" | "datetime" | "boolean" | "select";
   required?: boolean;
   maxLength?: number;
   help?: string;
@@ -79,6 +80,18 @@ export default function ParameterFields({
                   ))}
                 </SelectContent>
               </Select>
+            ) : field.kind === "date" || field.kind === "date-picker" || field.kind === "datetime" ? (
+              <DatePicker
+                id={"parameter-" + field.name}
+                label={field.label}
+                value={String(values[field.name] ?? "")}
+                onChange={(value) => onChange(field.name, value)}
+                disabled={disabled || field.readOnly}
+                required={field.required}
+                invalid={!!errors[field.name]}
+                withTime={field.kind === "datetime"}
+                describedBy={errors[field.name] ? "parameter-" + field.name + "-error" : undefined}
+              />
             ) : field.kind === "textarea" ? (
               <textarea
                 id={"parameter-" + field.name}
@@ -93,7 +106,7 @@ export default function ParameterFields({
             ) : (
               <Input
                 id={"parameter-" + field.name}
-                type={field.kind === "date" ? "date" : "text"}
+                type="text"
                 readOnly={field.readOnly}
                 maxLength={field.maxLength}
                 value={String(values[field.name] ?? "")}
@@ -105,7 +118,7 @@ export default function ParameterFields({
               <p className="text-sm text-muted-foreground">{field.help}</p>
             )}
             {errors[field.name] && (
-              <p role="alert" className="text-sm text-red-600">
+              <p id={"parameter-" + field.name + "-error"} role="alert" className="text-sm text-red-600">
                 {errors[field.name]}
               </p>
             )}

@@ -172,7 +172,7 @@ export default function CreateOutletForm({renderKindPicker}:{renderKindPicker:(d
           </p>
         </div>
         </div>
-        <OutletFields form={form}/>
+        <OutletFields form={form} disabled={pending || saved}/>
         </CardContent></Card>
         <OutletParentPanel form={form} units={organizations.data?.data??[]} loading={organizations.isLoading} error={organizations.error} denied={organizations.denied} onRetry={()=>{void organizations.refetch();}} disabled={pending||saved||!!uncertain}/>
       </fieldset>

@@ -40,6 +40,7 @@ import { useAuthorization } from "@/hooks/useAuthorization";
 import { getRoutePermissions } from "@/lib/authorization";
 import { useParameterAccess } from "@/hooks/useParameterAccess";
 import { isParameterPath } from "@/lib/parameterAuthorization";
+import { isSurveyModulePath, surveyModuleRoot } from "@/lib/surveyModule";
 
 export default function AppSidebar() {
   const user = useAppSelector((state) => state.auth.user);
@@ -51,8 +52,12 @@ export default function AppSidebar() {
     ? menu
         .map((section) => ({
           ...section,
-          items: section.items.filter((item) => {
-            if (isParameterPath(item.path) && !parameterAccess.allowed)
+          items: section.items.map((item) =>
+            item.path === "/parameterPenilaian" && !parameterAccess.allowed
+              ? { ...item, path: surveyModuleRoot }
+              : item,
+          ).filter((item) => {
+            if (isParameterPath(item.path) && !isSurveyModulePath(item.path) && !parameterAccess.allowed)
               return false;
             const required = getRoutePermissions(item.path);
             return required === null || access.can(required);

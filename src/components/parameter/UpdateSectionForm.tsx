@@ -1,37 +1,37 @@
-"use client";
+"use client"
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import ParameterFields from "./ParameterFields";
-import { sectionFields } from "./parameterFieldDefinitions";
+import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+import { Button } from "@/components/ui/button"
+import ParameterFields from "./ParameterFields"
+import { sectionFields } from "./parameterFieldDefinitions"
 import {
   ParameterWriteNotice,
   parameterRequestErrors,
   parameterValidationErrors,
-} from "./ParameterFeedback";
-import type { ParameterAttempt } from "./ParameterFeedback";
-import { useUpdateParameter } from "@/hooks/useParameterPenilaian";
+} from "./ParameterFeedback"
+import type { ParameterAttempt } from "./ParameterFeedback"
+import { useUpdateParameter } from "@/hooks/useParameterPenilaian"
 import {
   assertParameterAccess,
   canManageParameters,
-} from "@/lib/parameterAuthorization";
-import { captureSession, isCurrentSession } from "@/lib/session";
+} from "@/lib/parameterAuthorization"
+import { captureSession, isCurrentSession } from "@/lib/session"
 import {
   checkParameterResult,
   parameterLink,
   parameterRoot,
-} from "@/lib/parameterPenilaian";
-import { ParameterUncertainError } from "@/services/parameterPenilaian.services";
+} from "@/lib/parameterPenilaian"
+import { ParameterUncertainError } from "@/services/parameterPenilaian.services"
 import {
   updateSectionSchema,
   sectionValues,
   parameterChanges,
   buildSection,
-} from "@/validations/parameterPenilaianSchema";
-import type { SectionValues } from "@/validations/parameterPenilaianSchema";
-import type { ParameterSection } from "@/types/parameterPenilaian";
+} from "@/validations/parameterPenilaianSchema"
+import type { SectionValues } from "@/validations/parameterPenilaianSchema"
+import type { ParameterSection } from "@/types/parameterPenilaian"
 
 export default function UpdateSectionForm({
   section,
@@ -157,10 +157,6 @@ export default function UpdateSectionForm({
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Update Section</h1>
-      <p className="text-sm text-muted-foreground">
-        Section disimpan terlebih dahulu. Konfigurasi periode dan pertanyaan
-        ditambahkan dari detail menggunakan ID section yang sudah terkonfirmasi.
-      </p>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (
@@ -177,7 +173,20 @@ export default function UpdateSectionForm({
       )}
       <ParameterFields
         values={values}
-        fields={sectionFields}
+        fields={sectionFields.filter((field) => field.name !== "visible_if").map((field) =>
+          field.name === "survey_module_id"
+            ? {
+                ...field,
+                kind: "select" as const,
+                options: [{
+                  value: String(section.survey_module_id),
+                  label: section.survey_module
+                    ? section.survey_module.title + " (" + section.survey_module.code + ")"
+                    : "Survey Module #" + section.survey_module_id + " (pilihan tersimpan)",
+                }],
+              }
+            : field,
+        )}
         errors={errors}
         disabled={pending || saved}
         onChange={(name, value) =>

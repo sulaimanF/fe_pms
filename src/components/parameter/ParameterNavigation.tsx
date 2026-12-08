@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
 import { ParameterReadBoundary } from "./ParameterFeedback";
+import { useParameterAccess } from "@/hooks/useParameterAccess";
+import { isSurveyModulePath, surveyModuleRoot } from "@/lib/surveyModule";
 import {
   parameterId,
   parameterLink,
@@ -29,6 +31,7 @@ export function useParameterContext() {
   };
 }
 export function ParameterNavigation() {
+  const parameterAccess = useParameterAccess();
   const { surveyId, periodId } = useParameterContext(),
     pathname = usePathname();
   return (
@@ -37,14 +40,17 @@ export function ParameterNavigation() {
       className="mb-6 flex flex-wrap gap-4 border-b pb-4"
     >
       {[
-        [parameterRoot, "Section Parameter"],
-        [parameterRoot + "/periods", "Periode Penilaian"],
-        [parameterRoot + "/scoring", "Metode Scoring"],
+        ...(parameterAccess.allowed ? [
+          [parameterRoot, "Section Parameter"],
+          [parameterRoot + "/periods", "Periode Penilaian"],
+          [parameterRoot + "/scoring", "Metode Scoring"],
+        ] : []),
+        [surveyModuleRoot, "Survey Module"],
       ].map(([path, label]) => (
         <Link
           key={path}
           href={parameterLink(path, surveyId, periodId)}
-          aria-current={pathname === path ? "page" : undefined}
+          aria-current={pathname === path || (path === surveyModuleRoot && isSurveyModulePath(pathname)) ? "page" : undefined}
           className="font-medium text-blue-700 hover:underline"
         >
           {label}
@@ -109,8 +115,7 @@ export function ParameterContextSelectors({
             </Select>
             {!surveys.data?.data.length && (
               <p>
-                Tidak ada Survey Module. Pembuatan Survey Module berada di luar
-                menu ini.
+                Tidak ada Survey Module. Tambahkan melalui tab Survey Module.
               </p>
             )}
           </div>

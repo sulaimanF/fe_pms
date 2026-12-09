@@ -116,7 +116,7 @@ export default function UpdateSurveyModuleForm({
               " Penyimpanan terkonfirmasi, tetapi sinkronisasi tampilan gagal. Jangan ulangi Update.",
           );
         else toast.success(message);
-        router.push(surveyModuleRoot + "/" + survey.id);
+        router.push(surveyModuleRoot);
       } catch (error: unknown) {
         if (!mounted.current || !isCurrentSession(context)) return;
         if (error instanceof SurveyModuleUncertainError)
@@ -209,7 +209,7 @@ export default function UpdateSurveyModuleForm({
           type="button"
           variant="outline"
           disabled={pending}
-          onClick={() => router.push(surveyModuleRoot + "/" + survey.id)}
+          onClick={() => router.push(surveyModuleRoot)}
         >
           Batal
         </Button>

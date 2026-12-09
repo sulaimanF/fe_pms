@@ -52,7 +52,6 @@ export default function SurveyModuleFields({
   errors,
   disabled,
   dateInputType = "datetime",
-  hiddenFields = [],
   onChange,
 }: {
   values: SurveyModuleValues;
@@ -65,7 +64,6 @@ export default function SurveyModuleFields({
   errors: Record<string, string>;
   disabled: boolean;
   dateInputType?: "date-picker" | "datetime";
-  hiddenFields?: readonly (keyof SurveyModuleValues)[];
   onChange: (name: string, value: string | boolean) => void;
 }) {
   const moduleOptions = modules.map((row) => ({
@@ -138,12 +136,12 @@ export default function SurveyModuleFields({
       label: "Tanggal Selesai",
       kind: dateInputType,
     },
-    { name: "configuration", label: "Konfigurasi (JSON)", kind: "textarea" },
+    { name: "configuration", label: "Konfigurasi", kind: "textarea" },
   ];
   return (
     <ParameterFields
       values={values}
-      fields={fields.filter((field) => !hiddenFields.some((name) => name === field.name))}
+      fields={fields}
       errors={errors}
       disabled={disabled}
       onChange={onChange}

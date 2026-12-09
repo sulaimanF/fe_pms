@@ -105,7 +105,7 @@ export default function CreateSurveyModuleForm() {
               " Penyimpanan terkonfirmasi, tetapi sinkronisasi tampilan gagal. Jangan ulangi Save.",
           );
         else toast.success(message);
-        router.push(surveyModuleRoot + "/" + result.response.data.id);
+        router.push(surveyModuleRoot);
       } catch (error: unknown) {
         if (!mounted.current || !isCurrentSession(context)) return;
         if (error instanceof SurveyModuleUncertainError)
@@ -181,7 +181,6 @@ export default function CreateSurveyModuleForm() {
       <SurveyModuleFields
         values={values}
         dateInputType="date-picker"
-        hiddenFields={["configuration"]}
         modules={modules.data?.data ?? []}
         templates={templates.data?.data ?? []}
         modulesReady={modulesReady}

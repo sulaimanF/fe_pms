@@ -46,8 +46,32 @@ export function useDataTable<TData>({
     pageSize: initialPageSize,
   });
 
+  // Establish the default order before filtering/pagination, without mutating query data.
+  // Explicit column sorting still takes precedence through getSortedRowModel.
+  const orderedData = React.useMemo(
+    () =>
+      [...data].sort((left, right) => {
+        const leftId =
+          left && typeof left === "object" && "id" in left ? left.id : undefined;
+        const rightId =
+          right && typeof right === "object" && "id" in right ? right.id : undefined;
+
+        if (typeof leftId === "number" && typeof rightId === "number")
+          return leftId - rightId;
+        if (
+          (typeof leftId === "string" || typeof leftId === "number") &&
+          (typeof rightId === "string" || typeof rightId === "number")
+        )
+          return String(leftId).localeCompare(String(rightId), "en", {
+            numeric: true,
+          });
+        return 0;
+      }),
+    [data],
+  );
+
   const table = useReactTable({
-    data,
+    data: orderedData,
     columns,
 
     state: {

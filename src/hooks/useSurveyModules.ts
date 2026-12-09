@@ -42,7 +42,7 @@ export async function synchronizeSurveyModules(client: QueryClient, sessionId: n
   const related = { predicate: (query: { queryKey: readonly unknown[]; meta?: Record<string, unknown> }) => {
     const key = query.queryKey;
     return query.meta?.scope !== "global" && key[0] === "session" && key[1] === sessionId &&
-      (key[2] === "survey-modules" || (key[2] === "survey-module" && key[3] === id) ||
+      (key[2] === "survey-modules" || key[2] === "module-management-detail" || (key[2] === "survey-module" && key[3] === id) ||
         (key[2] === "parameters" && ["survey-contexts", "sections", "questions", "methods"].includes(String(key[3]))));
   } };
   await client.cancelQueries(related);

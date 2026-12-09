@@ -266,6 +266,7 @@ const methodFields = {
   survey_module_id: id,
   code: required(50),
   name: required(150),
+  configuration: json,
   method_type: z.enum(["sum", "average", "weighted_average", "formula"]),
   is_default: z.boolean(),
   is_active: z.boolean(),
@@ -373,6 +374,7 @@ export const emptyMethod: MethodValues = {
   survey_module_id: "",
   code: "",
   name: "",
+  configuration: "",
   method_type: "sum",
   is_default: true,
   is_active: true,
@@ -452,6 +454,7 @@ export const methodValues = (v: ScoringMethod): MethodValues => ({
   survey_module_id: String(v.survey_module_id),
   code: v.code,
   name: v.name,
+  configuration: v.configuration === null ? "" : JSON.stringify(v.configuration, null, 2),
   method_type: v.method_type,
   is_default: v.is_default,
   is_active: v.is_active,
@@ -516,6 +519,7 @@ export const buildOption = (v: OptionValues): OptionRequest => ({
 export const buildMethod = (v: MethodValues): MethodRequest => ({
   ...v,
   survey_module_id: Number(v.survey_module_id),
+  configuration: parseParameterJson(v.configuration),
   sort_order: Number(v.sort_order),
 });
 

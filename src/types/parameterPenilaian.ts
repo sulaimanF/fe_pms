@@ -205,6 +205,7 @@ export interface MethodRequest {
   survey_module_id: number;
   code: string;
   name: string;
+  configuration: ParameterContainer | null;
   method_type: ScoringType;
   is_default: boolean;
   is_active: boolean;

@@ -49,7 +49,7 @@ export const sectionFields: ParameterField[] = [
   active,
   {
     name: "visible_if",
-    label: "Kondisi tampil (JSON)",
+    label: "Kondisi tampil",
     kind: "textarea",
     help: conditionHelp,
   },
@@ -141,24 +141,24 @@ export const questionFields: ParameterField[] = [
   { name: "is_dynamic", label: "Pertanyaan dinamis", kind: "boolean" },
   {
     name: "settings",
-    label: "Settings (JSON)",
+    label: "Settings",
     kind: "textarea",
     help: "Sesuai QuestionFormRules: min/max, rows, file limits, options_source yang terdaftar. Backend memvalidasi struktur rinci.",
   },
   {
     name: "validation_rules",
-    label: "Validasi jawaban (JSON)",
+    label: "Validasi jawaban",
     kind: "textarea",
   },
   {
     name: "visible_if",
-    label: "Kondisi tampil (JSON)",
+    label: "Kondisi tampil",
     kind: "textarea",
     help: conditionHelp,
   },
   {
     name: "required_if",
-    label: "Kondisi wajib (JSON)",
+    label: "Kondisi wajib",
     kind: "textarea",
     help: conditionHelp,
   },
@@ -177,6 +177,7 @@ export const methodFields: ParameterField[] = [
   survey,
   code,
   name,
+  { name: "configuration", label: "Konfigurasi", kind: "textarea" },
   {
     name: "method_type",
     label: "Metode",

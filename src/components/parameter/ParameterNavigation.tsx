@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { ParameterReadBoundary } from "./ParameterFeedback";
 import { useParameterAccess } from "@/hooks/useParameterAccess";
 import { isSurveyModulePath, surveyModuleRoot } from "@/lib/surveyModule";
+import { moduleRoots } from "@/lib/moduleManagement";
 import {
   parameterId,
   parameterLink,
@@ -45,12 +46,15 @@ export function ParameterNavigation() {
           [parameterRoot + "/periods", "Periode Penilaian"],
           [parameterRoot + "/scoring", "Metode Scoring"],
         ] : []),
+        [moduleRoots.modules, "Module"],
+        [moduleRoots.templates, "Template Module"],
         [surveyModuleRoot, "Survey Module"],
       ].map(([path, label]) => (
         <Link
           key={path}
           href={parameterLink(path, surveyId, periodId)}
-          aria-current={pathname === path || (path === surveyModuleRoot && isSurveyModulePath(pathname)) ? "page" : undefined}
+          aria-current={pathname === path || (path === surveyModuleRoot && isSurveyModulePath(pathname)) ||
+            ((path === moduleRoots.modules || path === moduleRoots.templates) && pathname.startsWith(path + "/")) ? "page" : undefined}
           className="font-medium text-blue-700 hover:underline"
         >
           {label}

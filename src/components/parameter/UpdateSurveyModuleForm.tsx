@@ -198,6 +198,8 @@ export default function UpdateSurveyModuleForm({
         }
         modulesReady={modulesReady}
         templatesReady={templatesReady}
+        modulesLoading={modules.isFetching}
+        templatesLoading={templates.isFetching}
         errors={errors}
         disabled={pending || saved}
         onChange={(name, value) =>

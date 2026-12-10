@@ -1,66 +1,65 @@
-"use client";
+"use client"
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
-import axios from "axios";
-import { toast } from "sonner";
-import type { ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/components/ui/button";
-import DataTables from "@/components/tables/DataTables";
-import DataTablesActions from "@/components/tables/DataTablesActions";
-import DataTablesSearch from "@/components/tables/DataTablesSearch";
-import ConfirmDialogs from "@/components/dialogs/ConfirmDialogs";
-import { useDataTable } from "@/hooks/useDataTable";
-import { useSessionQuery } from "@/hooks/useAuth";
+import { Fragment, useEffect, useRef, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
+import axios from "axios"
+import { toast } from "sonner"
+import type { ColumnDef } from "@tanstack/react-table"
+import { Button } from "@/components/ui/button"
+import DataTables from "@/components/tables/DataTables"
+import DataTablesActions from "@/components/tables/DataTablesActions"
+import DataTablesSearch from "@/components/tables/DataTablesSearch"
+import ConfirmDialogs from "@/components/dialogs/ConfirmDialogs"
+import { useDataTable } from "@/hooks/useDataTable"
+import { useSessionQuery } from "@/hooks/useAuth"
 import {
   useModuleList,
   useModuleDetail,
   useDeleteModuleEntity,
-} from "@/hooks/useModuleManagement";
-import { ACCESS, assertAccess, canAccess } from "@/lib/authorization";
+} from "@/hooks/useModuleManagement"
+import { ACCESS, assertAccess, canAccess } from "@/lib/authorization"
 import {
   captureSession,
   isCurrentSession,
   requestInSession,
-} from "@/lib/session";
-import { parameterId } from "@/lib/parameterPenilaian";
+} from "@/lib/session"
+import { parameterId } from "@/lib/parameterPenilaian"
 import {
   moduleLabels,
   moduleMessage,
   moduleRoots,
-} from "@/lib/moduleManagement";
+} from "@/lib/moduleManagement"
 import {
   getModuleDetail,
   ModuleWriteUncertainError,
-} from "@/services/moduleManagement.services";
-import type { ModuleEntities, ModuleResource } from "@/types/moduleManagement";
+} from "@/services/moduleManagement.services"
+import type { ModuleEntities, ModuleResource } from "@/types/moduleManagement"
 import {
   ParameterReadBoundary,
   parameterRequestErrors,
-} from "./ParameterFeedback";
-import CreateModuleForm from "./CreateModuleForm";
-import UpdateModuleForm from "./UpdateModuleForm";
-import CreateTemplateModuleForm from "./CreateTemplateModuleForm";
-import UpdateTemplateModuleForm from "./UpdateTemplateModuleForm";
+} from "./ParameterFeedback"
+import CreateModuleForm from "./CreateModuleForm"
+import UpdateModuleForm from "./UpdateModuleForm"
+import CreateTemplateModuleForm from "./CreateTemplateModuleForm"
+import UpdateTemplateModuleForm from "./UpdateTemplateModuleForm"
 
 type Row = ModuleEntities[ModuleResource];
 
 function ModuleListContent({ resource }: { resource: ModuleResource }) {
-  const query = useModuleList(resource),
-    router = useRouter();
+  const query = useModuleList(resource), router = useRouter();
   const [target, setTarget] = useState<Row>();
   const [uncertain, setUncertain] = useState<{ id: number; message: string }>();
   const [checking, setChecking] = useState(false);
   const deletion = useDeleteModuleEntity(resource, target?.id ?? NaN);
-  const busy = useRef(false),
-    mounted = useRef(true);
+  const busy = useRef(false), mounted = useRef(true);
+
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
     };
   }, []);
+
   const columns: ColumnDef<Row>[] = [
     { accessorKey: "code", header: "Kode" },
     { accessorKey: "name", header: "Nama" },
@@ -129,10 +128,12 @@ function ModuleListContent({ resource }: { resource: ModuleResource }) {
       ),
     },
   ];
+
   const { table } = useDataTable<Row>({
     data: query.data?.data ?? [],
     columns,
   });
+
   const remove = async () => {
     if (!target || busy.current || uncertain || !canAccess(ACCESS.dashboard))
       return;
@@ -169,6 +170,7 @@ function ModuleListContent({ resource }: { resource: ModuleResource }) {
       busy.current = false;
     }
   };
+
   const check = async () => {
     if (!uncertain || busy.current || !canAccess(ACCESS.dashboard)) return;
     busy.current = true;
@@ -203,6 +205,7 @@ function ModuleListContent({ resource }: { resource: ModuleResource }) {
       if (mounted.current && isCurrentSession(context)) setChecking(false);
     }
   };
+  
   return (
     <ParameterReadBoundary
       data={query.data}
@@ -225,7 +228,7 @@ function ModuleListContent({ resource }: { resource: ModuleResource }) {
           >
             Periksa hasil
           </Button>
-        </div>
+        </div>  
       )}
       <DataTables
         table={table}
@@ -264,10 +267,12 @@ function ModuleListContent({ resource }: { resource: ModuleResource }) {
     </ParameterReadBoundary>
   );
 }
+
 export function ModulesPage() {
   const session = useSessionQuery();
   return <ModuleListContent key={session.id} resource="modules" />;
 }
+
 export function TemplateModulesPage() {
   const session = useSessionQuery();
   return <ModuleListContent key={session.id} resource="templates" />;
@@ -283,8 +288,10 @@ function ModuleReader<R extends ModuleResource>({
   const id = parameterId(useParams().id),
     session = useSessionQuery(),
     query = useModuleDetail(resource, id);
+
   if (!Number.isSafeInteger(id) || id <= 0)
     return <p role="alert">ID {moduleLabels[resource]} tidak valid.</p>;
+
   return (
     <ParameterReadBoundary
       data={query.data}
@@ -302,14 +309,17 @@ function ModuleReader<R extends ModuleResource>({
     </ParameterReadBoundary>
   );
 }
+
 export function ModuleCreatePage() {
   const session = useSessionQuery();
   return <CreateModuleForm key={session.id} />;
 }
+
 export function TemplateModuleCreatePage() {
   const session = useSessionQuery();
   return <CreateTemplateModuleForm key={session.id} />;
 }
+
 export function ModuleUpdatePage() {
   return (
     <ModuleReader resource="modules">
@@ -317,6 +327,7 @@ export function ModuleUpdatePage() {
     </ModuleReader>
   );
 }
+
 export function TemplateModuleUpdatePage() {
   return (
     <ModuleReader resource="templates">
@@ -325,68 +336,3 @@ export function TemplateModuleUpdatePage() {
   );
 }
 
-function ModuleDetail({ resource }: { resource: ModuleResource }) {
-  return (
-    <ModuleReader resource={resource}>
-      {(entity) => {
-        const fields: [string, string | number | null][] = [
-          ["Kode", entity.code],
-          ["Nama", entity.name],
-          ...("slug" in entity
-            ? [["Slug", entity.slug] as [string, string]]
-            : []),
-          ...("module_id" in entity
-            ? [
-                [
-                  "Module",
-                  entity.module?.name ?? "Module #" + entity.module_id,
-                ] as [string, string],
-                ["Template Default", entity.is_default ? "Ya" : "Tidak"] as [
-                  string,
-                  string,
-                ],
-              ]
-            : []),
-          ["Deskripsi", entity.description],
-          ["Status", entity.is_active ? "Active" : "Inactive"],
-          ["Urutan", entity.sort_order],
-          [
-            "Konfigurasi",
-            entity.configuration === null
-              ? null
-              : JSON.stringify(entity.configuration, null, 2),
-          ],
-        ];
-        return (
-          <div className="space-y-6">
-            <Button asChild variant="outline">
-              <Link href={moduleRoots[resource]}>Kembali</Link>
-            </Button>
-            <h1 className="text-2xl font-bold">{entity.name}</h1>
-            <dl className="grid gap-4 rounded-md border p-4 sm:grid-cols-2">
-              {fields.map(([label, value]) => (
-                <div key={label}>
-                  <dt className="font-medium">{label}</dt>
-                  <dd className="whitespace-pre-wrap break-words">
-                    {value === null || value === "" ? "—" : value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <Button asChild className="bg-blue-600 hover:bg-blue-700">
-              <Link href={moduleRoots[resource] + "/" + entity.id + "/update"}>
-                Edit {moduleLabels[resource]}
-              </Link>
-            </Button>
-          </div>
-        );
-      }}
-    </ModuleReader>
-  );
-}
-export function ModuleDetailPage() {
-  return <ModuleDetail resource="modules" />;
-}
-export function TemplateModuleDetailPage() {
-  return <ModuleDetail resource="templates" />;
-}

@@ -9,6 +9,7 @@ export default function TemplateModuleFields({
   values,
   modules,
   ready,
+  loading = false,
   currentLabel,
   errors,
   disabled,
@@ -17,6 +18,7 @@ export default function TemplateModuleFields({
   values: TemplateModuleValues;
   modules: Module[];
   ready: boolean;
+  loading?: boolean;
   currentLabel?: string;
   errors: Record<string, string>;
   disabled: boolean;
@@ -46,6 +48,7 @@ export default function TemplateModuleFields({
           required: true,
           options,
           readOnly: !ready,
+          help: loading ? "Memuat pilihan Module..." : undefined,
         },
         ...moduleCommonFields,
         { name: "is_default", label: "Template Default", kind: "boolean" },

@@ -1,5 +1,5 @@
 import ParameterAccessGuard from "@/components/parameter/ParameterAccessGuard";
-import { PeriodsPage } from "@/components/parameter/ParameterPages";
+import { PeriodsPage } from "@/components/parameter/PeriodPages";
 
 export default function Page() {
   return (

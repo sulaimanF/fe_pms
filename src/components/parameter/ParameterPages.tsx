@@ -31,8 +31,6 @@ import CreateSectionForm from "./CreateSectionForm"
 import UpdateSectionForm from "./UpdateSectionForm"
 import CreateConfigurationForm from "./CreateConfigurationForm"
 import UpdateConfigurationForm from "./UpdateConfigurationForm"
-import CreatePeriodForm from "./CreatePeriodForm"
-import UpdatePeriodForm from "./UpdatePeriodForm"
 import CreateQuestionForm from "./CreateQuestionForm"
 import UpdateQuestionForm from "./UpdateQuestionForm"
 import CreateOptionForm from "./CreateOptionForm"
@@ -42,6 +40,11 @@ import UpdateMethodForm from "./UpdateMethodForm"
 import CreateRangeForm from "./CreateRangeForm"
 import UpdateRangeForm from "./UpdateRangeForm"
 
+/**
+ * Pembungkus data untuk halaman detail/update dan create yang membutuhkan induk.
+ * Memvalidasi ID, menangani loading/error/retry, serta memisahkan konten per sesi dan entity.
+ * Bukan halaman dengan route tersendiri.
+ */
 function EntityReader<K extends ParameterResource>({
   resource,
   id,
@@ -73,6 +76,7 @@ function EntityReader<K extends ParameterResource>({
   );
 }
 
+/** Tombol Kembali ke URL yang diberikan halaman pemanggil; bukan halaman tersendiri. */
 function Back({ href }: { href: string }) {
   return (
     <Button asChild variant="outline">
@@ -81,6 +85,11 @@ function Back({ href }: { href: string }) {
   );
 }
 
+/**
+ * Halaman daftar Section Parameter: /parameterPenilaian.
+ * Menampilkan section berdasarkan Survey Module dan konteks periode yang dipilih.
+ * Tabel dan aksi daftar dikelola oleh ParameterCollection.
+ */
 export function SectionsPage() {
   const { surveyId, periodId } = useParameterContext();
   return (
@@ -104,20 +113,10 @@ export function SectionsPage() {
   );
 }
 
-export function PeriodsPage() {
-  const { surveyId, periodId } = useParameterContext();
-  return (
-    <ParameterContextSelectors>
-      <ParameterCollection
-        resource="periods"
-        surveyId={surveyId}
-        periodId={periodId}
-        createPath={parameterRoot + "/periods/create"}
-      />
-    </ParameterContextSelectors>
-  );
-}
-
+/**
+ * Halaman daftar Metode Scoring: /parameterPenilaian/scoring.
+ * Daftar difilter berdasarkan Survey Module; konteks periode diteruskan untuk navigasi.
+ */
 export function MethodsPage() {
   const { surveyId, periodId } = useParameterContext();
   return (
@@ -138,6 +137,10 @@ export function MethodsPage() {
   );
 }
 
+/**
+ * Halaman create Section Parameter: /parameterPenilaian/sections/create.
+ * Memuat pilihan Survey Module sebelum menampilkan CreateSectionForm.
+ */
 export function SectionCreatePage() {
   const surveys = useSurveyContexts(),
     { surveyId, periodId } = useParameterContext();
@@ -161,6 +164,10 @@ export function SectionCreatePage() {
   );
 }
 
+/**
+ * Halaman update Section Parameter: /parameterPenilaian/sections/[id]/update.
+ * Memuat section berdasarkan ID URL untuk menginisialisasi UpdateSectionForm.
+ */
 export function SectionUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -171,6 +178,10 @@ export function SectionUpdatePage() {
   );
 }
 
+/**
+ * Halaman detail Section Parameter: /parameterPenilaian/sections/[id].
+ * Menampilkan atribut section, konfigurasi aktif sesuai konteks periode, dan pertanyaan terkait.
+ */
 export function SectionDetailPage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -238,6 +249,10 @@ export function SectionDetailPage() {
   );
 }
 
+/**
+ * Halaman create konfigurasi section: /parameterPenilaian/sections/[id]/configurations/create.
+ * ID URL adalah ID section induk; pilihan periode dimuat untuk CreateConfigurationForm.
+ */
 export function ConfigurationCreatePage() {
   const id = parameterId(useParams().id),
     periods = useParameterList("periods"),
@@ -266,6 +281,10 @@ export function ConfigurationCreatePage() {
   );
 }
 
+/**
+ * Halaman update konfigurasi section: /parameterPenilaian/configurations/[id]/update.
+ * ID URL adalah ID konfigurasi; menampilkan konteks periode dan UpdateConfigurationForm.
+ */
 export function ConfigurationUpdatePage() {
   const id = parameterId(useParams().id);
   return (
@@ -291,52 +310,10 @@ export function ConfigurationUpdatePage() {
   );
 }
 
-export function PeriodCreatePage() {
-  const { surveyId } = useParameterContext();
-  return <CreatePeriodForm surveyId={surveyId} />;
-}
-
-export function PeriodUpdatePage() {
-  const id = parameterId(useParams().id),
-    { surveyId } = useParameterContext();
-  return (
-    <EntityReader resource="periods" id={id}>
-      {(period) => <UpdatePeriodForm period={period} surveyId={surveyId} />}
-    </EntityReader>
-  );
-}
-
-export function PeriodDetailPage() {
-  const id = parameterId(useParams().id),
-    { surveyId } = useParameterContext();
-  return (
-    <EntityReader resource="periods" id={id}>
-      {(period) => (
-        <div className="space-y-4">
-          <Back
-            href={parameterLink(parameterRoot + "/periods", surveyId, id)}
-          />
-          <h1 className="text-2xl font-bold">
-            {period.year} Q{period.quarter}
-          </h1>
-          <ParameterAttributes row={period} />
-          <Button asChild className="bg-blue-600 hover:bg-blue-700">
-            <Link
-              href={parameterLink(
-                parameterRoot + "/periods/" + id + "/update",
-                surveyId,
-                id,
-              )}
-            >
-              Edit Periode
-            </Link>
-          </Button>
-        </div>
-      )}
-    </EntityReader>
-  );
-}
-
+/**
+ * Halaman create pertanyaan: /parameterPenilaian/sections/[id]/questions/create.
+ * ID URL adalah ID section induk yang diteruskan ke CreateQuestionForm.
+ */
 export function QuestionCreatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -349,6 +326,10 @@ export function QuestionCreatePage() {
   );
 }
 
+/**
+ * Halaman update pertanyaan: /parameterPenilaian/questions/[id]/update.
+ * Memuat pertanyaan berdasarkan ID; form hanya ditampilkan jika pertanyaan memiliki section.
+ */
 export function QuestionUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -368,6 +349,10 @@ export function QuestionUpdatePage() {
   );
 }
 
+/**
+ * Halaman detail pertanyaan: /parameterPenilaian/questions/[id].
+ * Menampilkan atribut pertanyaan, tautan edit, dan tabel opsi milik pertanyaan tersebut.
+ */
 export function QuestionDetailPage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -415,6 +400,10 @@ export function QuestionDetailPage() {
   );
 }
 
+/**
+ * Halaman create opsi: /parameterPenilaian/questions/[id]/options/create.
+ * ID URL adalah ID pertanyaan induk yang diteruskan ke CreateOptionForm.
+ */
 export function OptionCreatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -427,6 +416,10 @@ export function OptionCreatePage() {
   );
 }
 
+/**
+ * Halaman update opsi: /parameterPenilaian/options/[id]/update.
+ * Memuat opsi berdasarkan ID, lalu pertanyaan induknya untuk UpdateOptionForm.
+ */
 export function OptionUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -447,6 +440,10 @@ export function OptionUpdatePage() {
   );
 }
 
+/**
+ * Halaman create Metode Scoring: /parameterPenilaian/scoring/create.
+ * Memuat pilihan Survey Module sebelum menampilkan CreateMethodForm.
+ */
 export function MethodCreatePage() {
   const surveys = useSurveyContexts(),
     { surveyId, periodId } = useParameterContext();
@@ -470,6 +467,10 @@ export function MethodCreatePage() {
   );
 }
 
+/**
+ * Halaman update Metode Scoring: /parameterPenilaian/scoring/[id]/update.
+ * Memuat metode berdasarkan ID URL sebelum menampilkan UpdateMethodForm.
+ */
 export function MethodUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -480,6 +481,10 @@ export function MethodUpdatePage() {
   );
 }
 
+/**
+ * Halaman detail Metode Scoring: /parameterPenilaian/scoring/[id].
+ * Menampilkan atribut metode, keterbatasan formula jika relevan, serta tabel rentang scoring.
+ */
 export function MethodDetailPage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -533,6 +538,10 @@ export function MethodDetailPage() {
   );
 }
 
+/**
+ * Halaman create rentang scoring: /parameterPenilaian/scoring/[id]/ranges/create.
+ * ID URL adalah ID metode scoring induk yang diteruskan ke CreateRangeForm.
+ */
 export function RangeCreatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();
@@ -543,6 +552,10 @@ export function RangeCreatePage() {
   );
 }
 
+/**
+ * Halaman update rentang scoring: /parameterPenilaian/ranges/[id]/update.
+ * Memuat rentang berdasarkan ID, lalu metode scoring induknya untuk UpdateRangeForm.
+ */
 export function RangeUpdatePage() {
   const id = parameterId(useParams().id),
     { periodId } = useParameterContext();

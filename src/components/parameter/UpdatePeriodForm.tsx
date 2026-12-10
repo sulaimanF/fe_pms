@@ -20,7 +20,6 @@ import {
 import { captureSession, isCurrentSession } from "@/lib/session";
 import {
   checkParameterResult,
-  parameterLink,
   parameterRoot,
 } from "@/lib/parameterPenilaian";
 import { ParameterUncertainError } from "@/services/parameterPenilaian.services";
@@ -34,10 +33,8 @@ import type { AssessmentPeriod } from "@/types/parameterPenilaian";
 
 export default function UpdatePeriodForm({
   period,
-  surveyId,
 }: {
   period: AssessmentPeriod;
-  surveyId?: number;
 }) {
   const router = useRouter();
   const mutation = useUpdateParameter("periods", period.id);
@@ -98,13 +95,7 @@ export default function UpdatePeriodForm({
               " Penyimpanan terkonfirmasi, tetapi sinkronisasi tampilan gagal. Jangan ulangi Save.",
           );
         else toast.success(message);
-        router.push(
-          parameterLink(
-            parameterRoot + "/periods/" + period.id,
-            surveyId,
-            period.id,
-          ),
-        );
+        router.push(parameterRoot + "/periods/" + period.id);
       } catch (error: unknown) {
         if (!mounted.current || !isCurrentSession(context)) return;
         if (error instanceof ParameterUncertainError)
@@ -180,7 +171,7 @@ export default function UpdatePeriodForm({
           type="button"
           variant="outline"
           disabled={pending}
-          onClick={() => router.back()}
+          onClick={() => router.push(parameterRoot + "/periods")}
         >
           Batal
         </Button>

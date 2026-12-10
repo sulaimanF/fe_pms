@@ -51,14 +51,15 @@ export function SurveyModulesPage() {
   const [uncertain, setUncertain] = useState<{ id: number; message: string }>();
   const [checking, setChecking] = useState(false);
   const deletion = useDeleteSurveyModule(target?.id ?? NaN);
-  const busy = useRef(false),
-    mounted = useRef(true);
+  const busy = useRef(false), mounted = useRef(true);
+
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
     };
   }, []);
+  
   const columns: ColumnDef<SurveyModule>[] = [
     { accessorKey: "code", header: "Kode" },
     { accessorKey: "title", header: "Judul" },
@@ -105,7 +106,9 @@ export function SurveyModulesPage() {
       ),
     },
   ];
+
   const { table } = useDataTable({ data: query.data?.data ?? [], columns });
+
   const remove = async () => {
     if (!target || busy.current || uncertain || !canAccess(ACCESS.dashboard))
       return;
@@ -142,6 +145,7 @@ export function SurveyModulesPage() {
       busy.current = false;
     }
   };
+
   const check = async () => {
     if (!uncertain || busy.current || !canAccess(ACCESS.dashboard)) return;
     busy.current = true;
@@ -175,6 +179,7 @@ export function SurveyModulesPage() {
       if (mounted.current && isCurrentSession(context)) setChecking(false);
     }
   };
+  
   return (
     <ParameterReadBoundary
       data={query.data}
@@ -264,10 +269,12 @@ function SurveyModuleReader({
     </ParameterReadBoundary>
   );
 }
+
 export function SurveyModuleCreatePage() {
   const session = useSessionQuery();
   return <CreateSurveyModuleForm key={session.id} />;
 }
+
 export function SurveyModuleUpdatePage() {
   return (
     <SurveyModuleReader>

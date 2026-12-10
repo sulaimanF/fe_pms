@@ -155,9 +155,7 @@ export default function CreateTemplateModuleForm() {
             Coba lagi
           </Button>
         </p>
-      ) : !modules.data ? (
-        <p role="status">Memuat pilihan Module...</p>
-      ) : modules.data.data.length === 0 ? (
+      ) : modules.data?.data.length === 0 ? (
         <p role="status">Belum ada Module yang dapat dipilih.</p>
       ) : null}
       {attempt && (
@@ -179,6 +177,7 @@ export default function CreateTemplateModuleForm() {
         values={values}
         modules={modules.data?.data ?? []}
         ready={modulesReady}
+        loading={modules.isFetching}
         errors={errors}
         disabled={pending || saved}
         onChange={(name, value) =>

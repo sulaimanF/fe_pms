@@ -31,6 +31,7 @@ export function useParameterContext() {
     periodId: parameterId(search.get("period")),
   };
 }
+
 export function ParameterNavigation() {
   const parameterAccess = useParameterAccess();
   const { surveyId, periodId } = useParameterContext(),
@@ -43,8 +44,8 @@ export function ParameterNavigation() {
       {[
         ...(parameterAccess.allowed ? [
           [parameterRoot, "Section Parameter"],
-          [parameterRoot + "/periods", "Periode Penilaian"],
           [parameterRoot + "/scoring", "Metode Scoring"],
+          [parameterRoot + "/periods", "Periode Penilaian"],
         ] : []),
         [moduleRoots.modules, "Module"],
         [moduleRoots.templates, "Template Module"],
@@ -52,7 +53,7 @@ export function ParameterNavigation() {
       ].map(([path, label]) => (
         <Link
           key={path}
-          href={parameterLink(path, surveyId, periodId)}
+          href={path === parameterRoot + "/periods" ? path : parameterLink(path, surveyId, periodId)}
           aria-current={pathname === path || (path === surveyModuleRoot && isSurveyModulePath(pathname)) ||
             ((path === moduleRoots.modules || path === moduleRoots.templates) && pathname.startsWith(path + "/")) ? "page" : undefined}
           className="font-medium text-blue-700 hover:underline"
@@ -63,6 +64,7 @@ export function ParameterNavigation() {
     </nav>
   );
 }
+
 export function ParameterContextSelectors({
   children,
 }: {

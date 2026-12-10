@@ -1,10 +1,10 @@
 import { AccessGuard } from "@/components/auth/AccessGuard";
-import { TemplateModuleDetailPage } from "@/components/parameter/ModulePages";
+import TemplateModuleDetail from "@/components/parameter/TemplateModuleDetail";
 
 export default function Page() {
   return (
     <AccessGuard>
-      <TemplateModuleDetailPage />
+      <TemplateModuleDetail />
     </AccessGuard>
   );
 }

@@ -31,9 +31,7 @@ export function SurveyModuleLookupFeedback({
         Coba lagi
       </Button>
     </p>
-  ) : loading ? (
-    <p role="status">Memuat pilihan Module dan Template Module...</p>
-  ) : empty ? (
+  ) : !loading && empty ? (
     <p role="status">
       Module atau Template Module belum tersedia. Data tersebut perlu tersedia
       sebelum membuat Survey Module.
@@ -49,6 +47,8 @@ export default function SurveyModuleFields({
   templateLabel,
   modulesReady,
   templatesReady,
+  modulesLoading,
+  templatesLoading,
   errors,
   disabled,
   dateInputType = "datetime",
@@ -61,6 +61,8 @@ export default function SurveyModuleFields({
   templateLabel?: string;
   modulesReady: boolean;
   templatesReady: boolean;
+  modulesLoading: boolean;
+  templatesLoading: boolean;
   errors: Record<string, string>;
   disabled: boolean;
   dateInputType?: "date-picker" | "datetime";
@@ -105,6 +107,7 @@ export default function SurveyModuleFields({
       required: true,
       readOnly: !modulesReady,
       options: moduleOptions,
+      help: modulesLoading ? "Memuat pilihan Module..." : undefined,
     },
     {
       name: "template_module_id",
@@ -113,6 +116,7 @@ export default function SurveyModuleFields({
       required: true,
       readOnly: !templatesReady,
       options: templateOptions,
+      help: templatesLoading ? "Memuat pilihan Template Module..." : undefined,
     },
     { name: "code", label: "Kode", required: true, maxLength: 50 },
     { name: "title", label: "Judul", required: true, maxLength: 200 },

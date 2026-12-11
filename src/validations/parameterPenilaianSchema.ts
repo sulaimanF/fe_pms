@@ -548,7 +548,6 @@ export function updateConfigurationPayload(
     buildConfiguration(v),
     buildConfiguration(baseline),
   );
-  delete result.assessment_period_id;
   if ("minimum_score" in result || "maximum_score" in result) {
     result.minimum_score = nullable(v.minimum_score);
     result.maximum_score = nullable(v.maximum_score);

@@ -38,7 +38,7 @@ const conditionHelp =
   'JSON: {"question":"Q_CODE","operator":"equals","value":"YES"}, atau {"all":[...]} / {"any":[...]}. Pemeriksaan referensi lintas pertanyaan dilakukan backend saat publish.';
 
 const numericHelp =
-  "Gunakan titik dan maksimal dua desimal. Nilai dikirim sebagai string numeric untuk menjaga presisi.";
+  "Gunakan titik dan maksimal dua desimal. Contoh: 0, 1, 2.5, 3.14, 100.00";
 
 export const sectionFields: ParameterField[] = [
   survey,
@@ -100,12 +100,13 @@ export const periodFields: ParameterField[] = [
 ];
 
 export const questionFields: ParameterField[] = [
-  survey,
+  { ...survey, disabled: true },
   {
     name: "parameter_section_id",
     label: "Section",
     required: true,
     readOnly: true,
+    disabled: true,
   },
   code,
   {

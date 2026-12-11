@@ -463,11 +463,6 @@ export default function ParameterCollection({
           if (!open && !running.current) setTarget(undefined);
         }}
         title={"Hapus " + parameterLabels[resource] + "?"}
-        description={
-          resource === "periods" || resource === "ranges"
-            ? undefined
-            : "Backend memakai soft delete. Kode/identitas unik tetap dapat tertahan; relasi tidak otomatis dihapus seluruhnya."
-        }
         onConfirm={() => {
           void remove();
         }}

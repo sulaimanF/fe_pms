@@ -180,7 +180,11 @@ export default function UpdateQuestionForm({
         />
       )}
       <ParameterFields
-        values={values}
+        values={{
+          ...values,
+          survey_module_id: question.survey_module?.title ?? "Judul Survey Module tidak tersedia",
+          parameter_section_id: question.parameter_section?.name ?? "Nama Section tidak tersedia",
+        }}
         fields={questionFields}
         errors={errors}
         disabled={pending || saved}

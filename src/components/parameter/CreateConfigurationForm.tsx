@@ -164,12 +164,6 @@ export default function CreateConfigurationForm({
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Create Configuration</h1>
-      <p className="text-sm text-muted-foreground">
-        Konfigurasi ini disimpan terpisah dari section. Backend tidak mewajibkan
-        total bobot 100% atau mengunci periode closed. Perubahan konfigurasi
-        dapat memengaruhi perhitungan berikutnya; hasil tersimpan tidak otomatis
-        dihitung ulang.
-      </p>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (

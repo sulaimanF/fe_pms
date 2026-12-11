@@ -155,11 +155,6 @@ export default function CreateQuestionForm({
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Create Question</h1>
-      <p className="text-sm text-muted-foreground">
-        Save ini hanya menyimpan pertanyaan. Opsi ditambahkan/disimpan terpisah
-        dari detail pertanyaan; kegagalan opsi tidak memerlukan create
-        pertanyaan baru. Bobot pertanyaan berbeda dari bobot section.
-      </p>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (
@@ -175,7 +170,11 @@ export default function CreateQuestionForm({
         />
       )}
       <ParameterFields
-        values={values}
+        values={{
+          ...values,
+          survey_module_id: section.survey_module?.title ?? "Judul Survey Module tidak tersedia",
+          parameter_section_id: section.name,
+        }}
         fields={questionFields}
         errors={errors}
         disabled={pending || saved}

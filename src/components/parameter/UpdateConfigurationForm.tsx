@@ -30,12 +30,14 @@ import {
   updateConfigurationPayload,
 } from "@/validations/parameterPenilaianSchema";
 import type { ConfigurationValues } from "@/validations/parameterPenilaianSchema";
-import type { SectionConfiguration } from "@/types/parameterPenilaian";
+import type { AssessmentPeriod, SectionConfiguration } from "@/types/parameterPenilaian";
 
 export default function UpdateConfigurationForm({
   configuration,
+  periods,
 }: {
   configuration: SectionConfiguration;
+  periods: AssessmentPeriod[];
   periodId?: number;
 }) {
   const router = useRouter();
@@ -43,7 +45,20 @@ export default function UpdateConfigurationForm({
   const [values, setValues] = useState<ConfigurationValues>(() =>
     configurationValues(configuration),
   );
-  const baseline = useRef(configurationValues(configuration));
+  const [baseline] = useState(() => configurationValues(configuration));
+  const periodOptions = periods.map((period) => ({
+    value: String(period.id),
+    label: period.year + " Q" + period.quarter + " — " + period.status,
+  }));
+  if (!periodOptions.some((option) => option.value === baseline.assessment_period_id)) {
+    const storedPeriod = configuration.assessment_period;
+    periodOptions.push({
+      value: baseline.assessment_period_id,
+      label: storedPeriod && String(storedPeriod.id) === baseline.assessment_period_id
+        ? storedPeriod.year + " Q" + storedPeriod.quarter + " — " + storedPeriod.status
+        : "Periode tersimpan (tidak tersedia pada daftar)",
+    });
+  }
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState<ParameterAttempt>();
   const [checking, setChecking] = useState(false),
@@ -69,8 +84,15 @@ export default function UpdateConfigurationForm({
         setErrors(parameterValidationErrors(parsed.error));
         return;
       }
+      if (
+        parsed.data.assessment_period_id !== baseline.assessment_period_id &&
+        !periods.some((period) => period.id === Number(parsed.data.assessment_period_id))
+      ) {
+        setErrors({ assessment_period_id: "Periode tidak tersedia." });
+        return;
+      }
 
-      const payload = updateConfigurationPayload(parsed.data, baseline.current);
+      const payload = updateConfigurationPayload(parsed.data, baseline);
       if (!Object.keys(payload).length) {
         setErrors({ root: "Tidak ada perubahan untuk disimpan." });
         return;
@@ -101,7 +123,7 @@ export default function UpdateConfigurationForm({
           parameterLink(
             parameterRoot + "/sections/" + configuration.parameter_section_id,
             undefined,
-            configuration.assessment_period_id,
+            result.response.data.assessment_period_id,
           ),
         );
       } catch (error: unknown) {
@@ -152,12 +174,6 @@ export default function UpdateConfigurationForm({
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
       <h1 className="text-2xl font-bold">Update Configuration</h1>
-      <p className="text-sm text-muted-foreground">
-        Konfigurasi ini disimpan terpisah dari section. Backend tidak mewajibkan
-        total bobot 100% atau mengunci periode closed. Perubahan konfigurasi
-        dapat memengaruhi perhitungan berikutnya; hasil tersimpan tidak otomatis
-        dihitung ulang.
-      </p>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (
@@ -174,7 +190,16 @@ export default function UpdateConfigurationForm({
       )}
       <ParameterFields
         values={values}
-        fields={configurationFields}
+        fields={configurationFields.map((field) =>
+          field.name === "assessment_period_id"
+            ? {
+                ...field,
+                kind: "select" as const,
+                readOnly: false,
+                options: periodOptions,
+              }
+            : field,
+        )}
         errors={errors}
         disabled={pending || saved}
         onChange={(name, value) =>

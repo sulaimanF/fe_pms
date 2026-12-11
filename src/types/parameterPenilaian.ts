@@ -87,6 +87,7 @@ export interface SectionConfiguration extends Entity {
 
 export interface ParameterQuestion extends Entity {
   survey_module_id: number;
+  survey_module?: Pick<SurveyContext, "id" | "title" | "code"> | null;
   parameter_section_id: number | null;
   code: string;
   type: QuestionType;

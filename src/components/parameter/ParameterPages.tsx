@@ -216,7 +216,14 @@ export function SectionDetailPage() {
               Edit Section
             </Link>
           </Button>
-          <ParameterAttributes row={section} />
+          <ParameterAttributes
+            row={section}
+            hiddenFields={["survey_module"]}
+            labels={{ survey_module_id: "Survey Module", name: "Nama Section" }}
+            displayValues={{
+              survey_module_id: section.survey_module?.title ?? "Judul Survey Module tidak tersedia",
+            }}
+          />
           <ParameterCollection
             key={"configurations:" + id + ":" + (Number.isSafeInteger(periodId) ? periodId : "all")}
             resource="configurations"
@@ -286,25 +293,40 @@ export function ConfigurationCreatePage() {
  * ID URL adalah ID konfigurasi; menampilkan konteks periode dan UpdateConfigurationForm.
  */
 export function ConfigurationUpdatePage() {
-  const id = parameterId(useParams().id);
+  const id = parameterId(useParams().id),
+    periods = useParameterList("periods");
   return (
     <EntityReader resource="configurations" id={id}>
       {(configuration) => (
-        <>
-          <p className="mb-4">
-            Periode:{" "}
-            {configuration.assessment_period
-              ? configuration.assessment_period.year +
-                " Q" +
-                configuration.assessment_period.quarter +
-                " (" +
-                configuration.assessment_period.status +
-                ")"
-              : configuration.assessment_period_id}
-            .
-          </p>
-          <UpdateConfigurationForm configuration={configuration} />
-        </>
+        <ParameterReadBoundary
+          data={periods.data}
+          error={periods.error}
+          fetching={periods.isFetching}
+          retry={() => {
+            void periods.refetch();
+          }}
+        >
+          {periods.data && (
+            <>
+              <p className="mb-4">
+                Periode:{" "}
+                {configuration.assessment_period
+                  ? configuration.assessment_period.year +
+                    " Q" +
+                    configuration.assessment_period.quarter +
+                    " (" +
+                    configuration.assessment_period.status +
+                    ")"
+                  : configuration.assessment_period_id}
+                .
+              </p>
+              <UpdateConfigurationForm
+                configuration={configuration}
+                periods={periods.data.data}
+              />
+            </>
+          )}
+        </ParameterReadBoundary>
       )}
     </EntityReader>
   );

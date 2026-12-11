@@ -20,6 +20,7 @@ export interface ParameterField {
   help?: string;
   options?: readonly { value: string; label: string; disabled?: boolean }[];
   readOnly?: boolean;
+  disabled?: boolean;
 }
 export default function ParameterFields({
   values,
@@ -49,14 +50,14 @@ export default function ParameterFields({
             {field.kind === "boolean" ? (
               <Checkbox
                 id={"parameter-" + field.name}
-                disabled={disabled || field.readOnly}
+                disabled={disabled || field.disabled || field.readOnly}
                 checked={values[field.name] === true}
                 onCheckedChange={(v) => onChange(field.name, v === true)}
                 aria-invalid={!!errors[field.name]}
               />
             ) : field.kind === "select" ? (
               <Select
-                disabled={disabled || field.readOnly}
+                disabled={disabled || field.disabled || field.readOnly}
                 value={String(values[field.name] ?? "")}
                 onValueChange={(v) => onChange(field.name, v)}
               >
@@ -86,7 +87,7 @@ export default function ParameterFields({
                 label={field.label}
                 value={String(values[field.name] ?? "")}
                 onChange={(value) => onChange(field.name, value)}
-                disabled={disabled || field.readOnly}
+                disabled={disabled || field.disabled || field.readOnly}
                 required={field.required}
                 invalid={!!errors[field.name]}
                 withTime={field.kind === "datetime"}
@@ -97,6 +98,7 @@ export default function ParameterFields({
                 id={"parameter-" + field.name}
                 className="w-full rounded-md border px-3 py-2 text-sm"
                 rows={4}
+                disabled={disabled || field.disabled}
                 readOnly={field.readOnly}
                 maxLength={field.maxLength}
                 value={String(values[field.name] ?? "")}
@@ -107,6 +109,7 @@ export default function ParameterFields({
               <Input
                 id={"parameter-" + field.name}
                 type="text"
+                disabled={disabled || field.disabled}
                 readOnly={field.readOnly}
                 maxLength={field.maxLength}
                 value={String(values[field.name] ?? "")}

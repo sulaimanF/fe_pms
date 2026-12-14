@@ -308,18 +308,6 @@ export function ConfigurationUpdatePage() {
         >
           {periods.data && (
             <>
-              <p className="mb-4">
-                Periode:{" "}
-                {configuration.assessment_period
-                  ? configuration.assessment_period.year +
-                    " Q" +
-                    configuration.assessment_period.quarter +
-                    " (" +
-                    configuration.assessment_period.status +
-                    ")"
-                  : configuration.assessment_period_id}
-                .
-              </p>
               <UpdateConfigurationForm
                 configuration={configuration}
                 periods={periods.data.data}
@@ -392,7 +380,14 @@ export function QuestionDetailPage() {
             )}
           />
           <h1 className="text-2xl font-bold">{question.code}</h1>
-          <ParameterAttributes row={question} />
+          <ParameterAttributes row={question} 
+            labels={{ survey_module_id: "Survey Module" }}
+            displayValues={{
+              survey_module_id:
+                question.survey_module?.title ??
+                "Judul Survey Module tidak tersedia",
+            }}
+          />
           <Button asChild className="bg-blue-600 hover:bg-blue-700">
             <Link
               href={parameterLink(

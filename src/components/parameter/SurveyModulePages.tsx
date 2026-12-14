@@ -231,7 +231,7 @@ export function SurveyModulesPage() {
           if (!open && !busy.current) setTarget(undefined);
         }}
         title="Hapus Survey Module?"
-        description={target?.title}
+        description={`Apakah Anda yakin ingin menghapus survey module "${target?.title ?? ""}"?`}
         onConfirm={() => {
           void remove();
         }}

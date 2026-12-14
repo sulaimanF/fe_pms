@@ -3,12 +3,13 @@
 import { useMemo, useRef, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { format, isValid, parse } from "date-fns"
+import { id as indonesia } from "date-fns/locale"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -41,9 +42,32 @@ import type {
   ParameterEntities,
   ParameterFilters,
   ParameterResource,
+  SectionConfiguration,
 } from "@/types/parameterPenilaian"
 
 type Row = ParameterEntities[ParameterResource];
+
+function parameterDeleteDescription(resource: ParameterResource, row?: Row) {
+  if (!row) return undefined;
+
+  let label: string;
+  if ("year" in row) {
+    label = row.year + " Q" + row.quarter;
+  } else if ("assessment_period_id" in row) {
+    label = row.assessment_period
+      ? row.assessment_period.year + " Q" + row.assessment_period.quarter
+      : "Periode #" + row.assessment_period_id;
+  } else if ("question_text" in row) {
+    label = row.code + " — " + row.question_text;
+  } else if ("label" in row) {
+    label = row.code ? row.code + " — " + row.label : row.label;
+  } else {
+    label = row.name;
+  }
+
+  const subject = resource === "sections" ? "section" : parameterLabels[resource].toLowerCase();
+  return `Apakah Anda yakin ingin menghapus ${subject} "${label}"?`;
+}
 
 const columnsByResource: Record<
   ParameterResource,
@@ -201,6 +225,71 @@ export function ParameterAttributes({
   );
 }
 
+function configurationPeriodDate(value?: string) {
+  if (!value) return "Data tidak tersedia";
+  const date = parse(value.slice(0, 10), "yyyy-MM-dd", new Date(2000, 0, 1));
+  return isValid(date)
+    ? format(date, "d MMMM yyyy", { locale: indonesia })
+    : "Data tidak tersedia";
+}
+
+function ConfigurationDetails({ configuration }: { configuration: SectionConfiguration }) {
+  const section = configuration.parameter_section;
+  const period = configuration.assessment_period;
+  const periodStatus = { draft: "Draft", active: "Aktif", closed: "Ditutup" };
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <section className="rounded-md border p-4">
+          <h3 className="mb-3 font-semibold">Section Parameter</h3>
+          {section ? (
+            <dl className="space-y-3">
+              <div>
+                <dt className="font-medium">Nama Section</dt>
+                <dd className="break-words">{section.name || "—"}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Kode Section</dt>
+                <dd className="break-words">{section.code || "—"}</dd>
+              </div>
+            </dl>
+          ) : <p className="text-muted-foreground">Data tidak tersedia</p>}
+        </section>
+        <section className="rounded-md border p-4">
+          <h3 className="mb-3 font-semibold">Periode Penilaian</h3>
+          {period ? (
+            <dl className="space-y-3">
+              <div>
+                <dt className="font-medium">Periode</dt>
+                <dd>{period.year} Q{period.quarter}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Tanggal Mulai</dt>
+                <dd>{configurationPeriodDate(period.start_date)}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Tanggal Selesai</dt>
+                <dd>{configurationPeriodDate(period.end_date)}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Status Periode</dt>
+                <dd>{periodStatus[period.status] ?? period.status}</dd>
+              </div>
+            </dl>
+          ) : <p className="text-muted-foreground">Data tidak tersedia</p>}
+        </section>
+      </div>
+      <ParameterAttributes
+        row={configuration}
+        hiddenFields={["parameter_section_id", "assessment_period_id", "parameter_section", "assessment_period"]}
+        labels={{ weight: "Bobot Section (%)", is_active: "Status Aktif Konfigurasi" }}
+        displayValues={{ is_active: configuration.is_active ? "Aktif" : "Tidak Aktif" }}
+      />
+    </div>
+  );
+}
+
 function Details({
   resource,
   id,
@@ -218,12 +307,9 @@ function Details({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <DialogContent className={"max-h-[85vh] overflow-y-auto" + (resource === "configurations" ? " sm:max-w-3xl" : "")}>
         <DialogHeader>
           <DialogTitle>{parameterLabels[resource]}</DialogTitle>
-          <DialogDescription>
-            Detail data dari backend pada konteks yang dipilih.
-          </DialogDescription>
         </DialogHeader>
         <ParameterReadBoundary
           data={query.data}
@@ -233,7 +319,11 @@ function Details({
             void query.refetch();
           }}
         >
-          {query.data && <ParameterAttributes row={query.data.data} />}
+          {query.data && (
+            resource === "configurations" && "assessment_period_id" in query.data.data
+              ? <ConfigurationDetails configuration={query.data.data} />
+              : <ParameterAttributes row={query.data.data} />
+          )}
         </ParameterReadBoundary>
       </DialogContent>
     </Dialog>
@@ -463,12 +553,14 @@ export default function ParameterCollection({
           if (!open && !running.current) setTarget(undefined);
         }}
         title={"Hapus " + parameterLabels[resource] + "?"}
+        description={parameterDeleteDescription(resource, target)}
         onConfirm={() => {
           void remove();
         }}
         closeOnConfirm={false}
         loading={mutation.isPending}
         confirmText="Hapus"
+        cancelText="Tidak"
         loadingText="Menghapus..."
       />
       {detail && (

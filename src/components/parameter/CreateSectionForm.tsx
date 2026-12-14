@@ -160,7 +160,7 @@ export default function CreateSectionForm({
   };
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
-      <h1 className="text-2xl font-bold">Create Section</h1>
+      <h1 className="text-2xl font-bold">Create Section Parameter</h1>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (

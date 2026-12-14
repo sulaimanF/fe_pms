@@ -33,9 +33,9 @@ export default function ConfirmDialogs({
   description = "Apakah Anda yakin?",
   onConfirm,
   loading,
-  confirmText = "Delete",
-  cancelText = "Cancel",
-  loadingText = "Deleting...",
+  confirmText = "Hapus",
+  cancelText = "Tidak",
+  loadingText = "Menghapus...",
   closeOnConfirm = true,
 }: ConfirmDialogsProps) {
   return (

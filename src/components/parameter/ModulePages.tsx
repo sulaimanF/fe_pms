@@ -257,7 +257,7 @@ function ModuleListContent({ resource }: { resource: ModuleResource }) {
           if (!open && !busy.current) setTarget(undefined);
         }}
         title={"Hapus " + moduleLabels[resource] + "?"}
-        description={target?.name}
+        description={`Apakah Anda yakin ingin menghapus ${moduleLabels[resource].toLowerCase()} "${target?.name ?? ""}"?`}
         onConfirm={() => {
           void remove();
         }}

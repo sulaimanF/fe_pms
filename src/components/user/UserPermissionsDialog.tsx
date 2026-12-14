@@ -562,9 +562,9 @@ export default function UserPermissionsDialog({ user, onClose }: Props) {
           if (!open && !running.current) setDeleting(undefined);
         }}
         title="Hapus Override Permission?"
-        description={`Hapus pengecualian ${deleting?.code ?? ""}? Akses kembali mengikuti Role.`}
-        confirmText="Hapus Override"
-        cancelText="Batal"
+        description={`Apakah Anda yakin ingin menghapus override permission "${deleting?.code ?? ""}"? Akses kembali mengikuti Role.`}
+        confirmText="Hapus"
+        cancelText="Tidak"
         loadingText="Menghapus..."
         closeOnConfirm={false}
         loading={mutation.isPending}

@@ -294,14 +294,14 @@ function OutletManagementContent() {
           if (!open && !running.current) setTarget(undefined);
         }}
         title="Hapus Outlet?"
-        description={`Hapus master Outlet ${target?.name ?? ""}? Backend menggunakan soft delete. Ini bukan pencabutan assignment User.`}
+        description={`Apakah Anda yakin ingin menghapus outlet "${target?.name ?? ""}"?`}
         onConfirm={() => {
           void confirmDelete();
         }}
         closeOnConfirm={false}
         loading={deletion.isPending}
         confirmText="Hapus"
-        cancelText="Batal"
+        cancelText="Tidak"
         loadingText="Menghapus..."
       />
     </div>

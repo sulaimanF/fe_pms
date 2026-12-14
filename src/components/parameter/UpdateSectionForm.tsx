@@ -156,7 +156,7 @@ export default function UpdateSectionForm({
   };
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
-      <h1 className="text-2xl font-bold">Update Section</h1>
+      <h1 className="text-2xl font-bold">Update Section Parameter</h1>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (

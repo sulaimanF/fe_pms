@@ -161,12 +161,7 @@ export default function UpdateOptionForm({
   };
   return (
     <form onSubmit={submit} className="max-w-3xl space-y-6" aria-busy={pending}>
-      <h1 className="text-2xl font-bold">Update Option</h1>
-      <p className="text-sm text-muted-foreground">
-        Operasi ini hanya menyimpan satu opsi pada pertanyaan yang sudah ada.
-        Retry penolakan opsi tidak menyimpan ulang pertanyaan. Kode kosong
-        disimpan sebagai null; skor 0 tetap valid.
-      </p>
+      <h1 className="text-2xl font-bold">Update Option for Question</h1>
 
       {errors.root && <p role="alert">{errors.root}</p>}
       {attempt && (

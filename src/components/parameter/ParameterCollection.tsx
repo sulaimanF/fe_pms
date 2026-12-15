@@ -42,6 +42,7 @@ import type {
   ParameterEntities,
   ParameterFilters,
   ParameterResource,
+  ParameterOption,
   SectionConfiguration,
 } from "@/types/parameterPenilaian"
 
@@ -290,6 +291,28 @@ function ConfigurationDetails({ configuration }: { configuration: SectionConfigu
   );
 }
 
+function OptionDetails({ option }: { option: ParameterOption }) {
+  const question = useParameterDetail("questions", option.question_id);
+  return (
+    <ParameterReadBoundary
+      data={question.data}
+      error={question.error}
+      fetching={question.isFetching}
+      retry={() => {
+        void question.refetch();
+      }}
+    >
+      {question.data?.data.id === option.question_id && (
+        <ParameterAttributes
+          row={option}
+          labels={{ question_id: "Kode Pertanyaan" }}
+          displayValues={{ question_id: question.data.data.code }}
+        />
+      )}
+    </ParameterReadBoundary>
+  );
+}
+
 function Details({
   resource,
   id,
@@ -322,7 +345,9 @@ function Details({
           {query.data && (
             resource === "configurations" && "assessment_period_id" in query.data.data
               ? <ConfigurationDetails configuration={query.data.data} />
-              : <ParameterAttributes row={query.data.data} />
+              : resource === "options" && "question_id" in query.data.data
+                ? <OptionDetails option={query.data.data} />
+                : <ParameterAttributes row={query.data.data} />
           )}
         </ParameterReadBoundary>
       </DialogContent>

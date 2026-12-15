@@ -380,12 +380,16 @@ export function QuestionDetailPage() {
             )}
           />
           <h1 className="text-2xl font-bold">{question.code}</h1>
-          <ParameterAttributes row={question} 
-            labels={{ survey_module_id: "Survey Module" }}
+          <ParameterAttributes
+            row={question}
+            hiddenFields={["survey_module_id", "parameter_section_id"]}
             displayValues={{
-              survey_module_id:
-                question.survey_module?.title ??
-                "Judul Survey Module tidak tersedia",
+              survey_module: question.survey_module
+                ? `Judul: ${question.survey_module.title}\nKode: ${question.survey_module.code}`
+                : "Data tidak tersedia",
+              parameter_section: question.parameter_section
+                ? `Nama: ${question.parameter_section.name}\nKode: ${question.parameter_section.code}`
+                : "Data tidak tersedia",
             }}
           />
           <Button asChild className="bg-blue-600 hover:bg-blue-700">
@@ -399,11 +403,6 @@ export function QuestionDetailPage() {
               Edit Pertanyaan
             </Link>
           </Button>
-          <p>
-            Opsi relevan untuk pilihan, matrix, serta pemetaan skor
-            rating/scale. Pertanyaan sudah tersimpan; kegagalan operasi opsi
-            tidak memerlukan pembuatan ulang pertanyaan.
-          </p>
           <ParameterCollection
             resource="options"
             filters={{ parentId: id }}

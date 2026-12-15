@@ -16,6 +16,7 @@ import {
   User,
   Contact,
   Award,
+  IdCardLanyard,
 } from "lucide-react";
 import { LogOut } from "lucide-react";
 import {
@@ -79,6 +80,7 @@ export default function AppSidebar() {
     User,
     Contact,
     Award,
+    IdCardLanyard,
   };
 
   const pathname = usePathname();

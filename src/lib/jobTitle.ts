@@ -29,10 +29,23 @@ export async function checkJobTitleResult(attempt: JobTitleAttempt) {
   const timer = setTimeout(() => controller.abort(), 30_000);
   try {
     if (attempt.id !== undefined) {
-      const response = await requestInSession(context.id, () => {
+      const response = await requestInSession(context.id, async () => {
         assertAccess(context.id, ACCESS.jobTitleDetail);
-        return getJobTitle(attempt.id!, controller.signal);
+        try {
+          return await getJobTitle(attempt.id!, controller.signal);
+        } catch (error: unknown) {
+          if (attempt.operation === "delete" && axios.isAxiosError(error) && error.response?.status === 404) {
+            assertAccess(context.id, ACCESS.jobTitleDetail);
+            return null;
+          }
+          throw error;
+        }
       });
+      if (attempt.operation === "delete")
+        return response === null
+          ? "Job Title tidak tersedia melalui endpoint detail (404). Respons penghapusan sebelumnya tetap belum terkonfirmasi; tindakan tidak diulang. Muat ulang daftar untuk melihat data terkini."
+          : "Job Title masih tersedia. Hasil penghapusan sebelumnya masih belum pasti; tindakan tidak diulang.";
+      if (!response) throw new Error("Detail Job Title tidak tersedia.");
       return jobTitleMatches(response.data, attempt.payload)
         ? "Data terkini sesuai snapshot percobaan. Respons operasi sebelumnya tetap belum terkonfirmasi; penyimpanan tidak diulang."
         : "Data terkini belum sesuai snapshot. Hasil operasi sebelumnya masih belum pasti; penyimpanan tidak diulang.";

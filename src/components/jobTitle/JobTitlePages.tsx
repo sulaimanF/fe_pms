@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Plus, Power } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,10 +12,9 @@ import DataTables from "@/components/tables/DataTables";
 import DataTablesSearch from "@/components/tables/DataTablesSearch";
 import DataTablesActions from "@/components/tables/DataTablesActions";
 import ConfirmDialogs from "@/components/dialogs/ConfirmDialogs";
-import { useDataTable } from "@/hooks/useDataTable";
 import { useSessionQuery } from "@/hooks/useAuth";
 import { useAuthorization } from "@/hooks/useAuthorization";
-import { useDeactivateJobTitle, useJobTitle, useJobTitles } from "@/hooks/useJobTitles";
+import { useDeleteJobTitle, useJobTitle, useJobTitleTable } from "@/hooks/useJobTitles";
 import { ACCESS, assertAccess } from "@/lib/authorization";
 import { captureSession, isCurrentSession } from "@/lib/session";
 import { isValidEntityId } from "@/lib/managementApi";
@@ -32,7 +31,7 @@ export function JobTitleListPage() {
 }
 
 function JobTitleList() {
-  const query = useJobTitles(), mutation = useDeactivateJobTitle();
+  const mutation = useDeleteJobTitle();
   const access = useAuthorization(), router = useRouter();
   const [selected, setSelected] = useState<{ row: JobTitle; sessionId: number } | null>(null);
   const [attempt, setAttempt] = useState<JobTitleAttempt>();
@@ -44,26 +43,26 @@ function JobTitleList() {
     return () => { mounted.current = false; };
   }, []);
   const pending = mutation.isPending || checking;
-  const deactivate = async () => {
+  const confirmDelete = async () => {
     if (!selected || running.current || pending || attempt) return;
     running.current = true;
     const context = captureSession(), target = selected;
     try {
       if (target.sessionId !== context.id) return;
-      assertAccess(context.id, ACCESS.jobTitleDeactivate);
+      assertAccess(context.id, ACCESS.jobTitleDelete);
       setError("");
       const result = await mutation.mutateAsync(target.row.id);
       if (!mounted.current || !isCurrentSession(context)) return;
       setSelected(null);
-      const message = jobTitleMessage(result.response.message, "Job Title berhasil dinonaktifkan.");
+      const message = jobTitleMessage(result.response.message, "Job Title berhasil dihapus.");
       if (result.synchronizationFailed)
-        toast.warning(message + " Perubahan tersimpan, tetapi sinkronisasi tampilan gagal. Jangan ulangi tindakan.");
+        toast.warning(message + " Penghapusan terkonfirmasi, tetapi sinkronisasi tampilan gagal. Jangan ulangi tindakan.");
       else toast.success(message);
     } catch (failure: unknown) {
       if (!mounted.current || !isCurrentSession(context)) return;
       setSelected(null);
       if (failure instanceof JobTitleUncertainError)
-        setAttempt({ id: target.row.id, payload: { is_active: false }, message: failure.message });
+        setAttempt({ operation: "delete", id: target.row.id, payload: {}, message: failure.message });
       else setError(jobTitleRequestErrors(failure).root);
     } finally { running.current = false; }
   };
@@ -77,7 +76,7 @@ function JobTitleList() {
       if (mounted.current && isCurrentSession(context)) setAttempt({ ...snapshot, message });
     } catch {
       if (mounted.current && isCurrentSession(context)) setAttempt({ ...snapshot,
-        message: "Pemeriksaan gagal atau ditolak. Hasil penonaktifan masih belum pasti.",
+        message: "Pemeriksaan gagal atau ditolak. Hasil penghapusan masih belum pasti.",
       });
     } finally {
       running.current = false;
@@ -96,37 +95,33 @@ function JobTitleList() {
           onView={access.can(ACCESS.jobTitleDetail) ? (item) => {
             if (access.can(ACCESS.jobTitleDetail)) router.push(jobTitleRoot + "/" + item.id);
           } : undefined}
-          editHref={access.can(ACCESS.jobTitleUpdate) ? jobTitleRoot + "/update/" + row.original.id : undefined} />
-        {row.original.is_active && access.can(ACCESS.jobTitleDeactivate) && (
-          <Button type="button" variant="ghost" size="icon" title="Nonaktifkan" aria-label={"Nonaktifkan " + (row.original.job_title ?? "Job Title")}
-            disabled={pending || !!attempt} onClick={() => {
-              if (!running.current && access.can(ACCESS.jobTitleDeactivate))
-                setSelected({ row: row.original, sessionId: captureSession().id });
-            }}>
-            <Power className="h-4 w-4 text-red-600" />
-          </Button>
-        )}
+          editHref={access.can(ACCESS.jobTitleUpdate) ? jobTitleRoot + "/update/" + row.original.id : undefined}
+          onDelete={access.can(ACCESS.jobTitleDelete) && !pending && !attempt ? (item) => {
+            if (!running.current && access.can(ACCESS.jobTitleDelete))
+              setSelected({ row: item, sessionId: captureSession().id });
+          } : undefined} />
       </div>
     ) },
   ];
-  const { table, globalFilter, setGlobalFilter } = useDataTable({ data: query.data?.data ?? [], columns });
+  const { table, query, search, setSearch, searchPending } = useJobTitleTable(columns);
   return (
     <JobTitleReadBoundary data={query.data} error={query.error} fetching={query.isFetching} retry={() => { void query.refetch(); }}>
       {error && <p role="alert">{error}</p>}
       {attempt && <JobTitleWriteNotice attempt={attempt} pending={pending} onCheck={() => { void check(); }} />}
       <DataTables table={table} title="Job Title"
-        toolbar={<DataTablesSearch value={globalFilter} onChange={setGlobalFilter} />}
+        loading={query.isPlaceholderData || searchPending}
+        toolbar={<DataTablesSearch value={search} onChange={setSearch} placeholder="Cari Job Title..." />}
         actions={access.can(ACCESS.jobTitleCreate) && (
           <Button asChild className="bg-blue-600 hover:bg-blue-700">
             <Link href={jobTitleRoot + "/create"}><Plus className="h-4 w-4" />Tambah</Link>
           </Button>
         )} />
-      <ConfirmDialogs open={!!selected && selected.sessionId === captureSession().id && access.can(ACCESS.jobTitleDeactivate)}
+      <ConfirmDialogs open={!!selected && selected.sessionId === captureSession().id && access.can(ACCESS.jobTitleDelete)}
         onOpenChange={(open) => { if (!open && !running.current && !pending) setSelected(null); }}
-        title="Nonaktifkan Job Title?"
-        description={'Apakah Anda yakin ingin menonaktifkan Job Title "' + (selected?.row.job_title ?? "") + '"?'}
-        confirmText="Nonaktifkan" cancelText="Tidak" loadingText="Menonaktifkan..." closeOnConfirm={false}
-        loading={pending} onConfirm={() => { void deactivate(); }} />
+        title="Hapus Job Title?"
+        description={'Apakah Anda yakin ingin menghapus Job Title "' + (selected?.row.job_title ?? "") + '"?'}
+        confirmText="Hapus" cancelText="Tidak" loadingText="Menghapus..." closeOnConfirm={false}
+        loading={pending} onConfirm={() => { void confirmDelete(); }} />
     </JobTitleReadBoundary>
   );
 }

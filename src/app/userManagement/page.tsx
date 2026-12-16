@@ -188,8 +188,6 @@ function UserManagementContent() {
       <DataTables
         table={table}
         title="User Management"
-        description="Manage user data"
-        headerClassName="bg-blue-600 text-white"
         actions={
           access.can(ACCESS.userCreate) && (
             <Button asChild className="bg-blue-600 hover:bg-blue-700">
@@ -201,13 +199,11 @@ function UserManagementContent() {
           )
         }
         toolbar={
-          <div className="flex items-center justify-end w-full">
-            <DataTablesSearch
-              value={globalFilter}
-              onChange={setGlobalFilter}
-              placeholder="Search user..."
-            />
-          </div>
+          <DataTablesSearch
+            value={globalFilter}
+            onChange={setGlobalFilter}
+            placeholder="Search user..."
+          />
         }
       />
       {permissionUser &&

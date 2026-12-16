@@ -31,7 +31,7 @@ export const ACCESS = {
   jobTitleDetail: ["job-title.view"],
   jobTitleCreate: ["job-title.create"],
   jobTitleUpdate: ["job-title.view", "job-title.update"],
-  jobTitleDeactivate: ["job-title.deactivate"],
+  jobTitleDelete: ["job-title.delete"],
   // Verified catalog codes. BE Outlet routes still need permission enforcement.
   outletList: ["outlet.viewAny"],
   outletDetail: ["outlet.view"],

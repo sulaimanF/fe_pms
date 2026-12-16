@@ -3,21 +3,15 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
-import { flexRender } from "@tanstack/react-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import DataTablesHeader from "@/components/tables/DataTablesHeader";
+import DataTablesToolbar from "@/components/tables/DataTablesToolbar";
+import DataTablesFooter from "@/components/tables/DataTablesFooter";
 import DataTablesContent from "@/components/tables/DataTablesContent";
 import DataTablesPagination from "@/components/tables/DataTablesPagination";
 import DataTablesLoading from "@/components/tables/DataTablesLoading";
+import DataTablesEmpty from "@/components/tables/DataTablesEmpty";
 import DataTablesActions from "@/components/tables/DataTablesActions";
 import { useDataTable } from "@/hooks/useDataTable";
 import { usePeople } from "@/hooks/usePeople";
@@ -94,7 +88,6 @@ export default function PeopleList() {
       <div className="space-y-4 rounded-xl border bg-background p-4 shadow-sm">
         <DataTablesHeader
           title="People Management"
-          description="Manage people data"
           actions={
             <div className="flex flex-wrap gap-2">
               <Button
@@ -116,7 +109,7 @@ export default function PeopleList() {
             </div>
           }
         />
-        <div className="flex w-full items-center justify-end">
+        <DataTablesToolbar>
           <DataTablesSearch
             value={globalFilter}
             onChange={(value) => {
@@ -125,7 +118,7 @@ export default function PeopleList() {
             }}
             placeholder="Search people..."
           />
-        </div>
+        </DataTablesToolbar>
         {query.error && (
           <div role="alert">
             Pemuatan People gagal; data tidak dianggap kosong.{" "}
@@ -136,49 +129,12 @@ export default function PeopleList() {
         )}
         {PEOPLE_API_AVAILABLE && query.isPending ? (
           <DataTablesLoading columns={columns.length} />
-        ) : table.getRowModel().rows.length === 0 ? (
-          <div className="overflow-hidden rounded-md border">
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((group) => (
-                  <TableRow key={group.id}>
-                    {group.headers.map((header) => (
-                      <TableHead
-                        key={header.id}
-                        className="whitespace-nowrap bg-blue-600 text-white"
-                      >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell
-                    colSpan={table.getVisibleLeafColumns().length}
-                    className="h-28 text-center text-muted-foreground"
-                  >
-                    {PEOPLE_API_AVAILABLE
-                      ? "Tidak ada People yang sesuai pencarian."
-                      : "Data People belum dapat dimuat karena API belum tersedia."}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-        ) : (
-          <DataTablesContent
-            table={table}
-            headerClassName="bg-blue-600 text-white"
-          />
-        )}
-        {data.length > 0 && <DataTablesPagination table={table} />}
+        ) : table.getRowModel().rows.length > 0 ? (
+          <DataTablesContent table={table} />
+        ) : !query.error ? <DataTablesEmpty /> : null}
+        <DataTablesFooter>
+          <DataTablesPagination table={table} />
+        </DataTablesFooter>
       </div>
       {adOpen && <PeopleAdDialog onClose={() => setAdOpen(false)} />}
       {statusPerson && (

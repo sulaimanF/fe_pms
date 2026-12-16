@@ -1,3 +1,5 @@
+import type { ApiResponse } from "@/types/common";
+
 export interface JobTitle {
   id: number;
   job_title: string | null;
@@ -24,6 +26,22 @@ export interface JobTitleFilters {
   is_active?: boolean;
 }
 
+export interface JobTitleListParams extends JobTitleFilters {
+  page: number;
+  perPage: number;
+}
+
+export interface JobTitlePagination {
+  current_page: number;
+  per_page: number;
+  total: number;
+  last_page: number;
+}
+
+export type JobTitleListResponse = Omit<ApiResponse<JobTitle[]>, "pagination"> & {
+  pagination: JobTitlePagination;
+};
+
 export interface JobTitleValues {
   job_title: string;
   unit_kerja: string;
@@ -33,6 +51,7 @@ export interface JobTitleValues {
 }
 
 export interface JobTitleAttempt {
+  operation?: "delete";
   payload: Partial<JobTitleRequest>;
   id?: number;
   message: string;

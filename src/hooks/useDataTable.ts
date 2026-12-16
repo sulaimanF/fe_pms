@@ -52,9 +52,13 @@ export function useDataTable<TData>({
     () =>
       [...data].sort((left, right) => {
         const leftId =
-          left && typeof left === "object" && "id" in left ? left.id : undefined;
+          left && typeof left === "object" && "id" in left
+            ? left.id
+            : undefined;
         const rightId =
-          right && typeof right === "object" && "id" in right ? right.id : undefined;
+          right && typeof right === "object" && "id" in right
+            ? right.id
+            : undefined;
 
         if (typeof leftId === "number" && typeof rightId === "number")
           return leftId - rightId;

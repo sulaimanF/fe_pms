@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { PeopleDetailPage } from "@/components/people/PeopleRecordPage";
 
-export default function PeopleDetailPage() {
-  redirect("/peopleManagement");
+export default function Page() {
+  return <PeopleDetailPage />;
 }

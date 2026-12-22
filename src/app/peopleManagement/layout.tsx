@@ -1,5 +1,5 @@
 "use client";
-import { AccessGuard } from "@/components/auth/AccessGuard";
+import PeopleAccessGuard from "@/components/people/PeopleAccessGuard";
 import AppSidebar from "@/components/layout/AppSidebar";
 import AppHeader from "@/components/layout/AppHeader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -11,7 +11,7 @@ export default function PeopleLayout({
 }) {
   const session = useSessionQuery();
   return (
-    <AccessGuard>
+    <PeopleAccessGuard>
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
@@ -21,6 +21,6 @@ export default function PeopleLayout({
           </main>
         </SidebarInset>
       </SidebarProvider>
-    </AccessGuard>
+    </PeopleAccessGuard>
   );
 }

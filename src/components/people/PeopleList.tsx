@@ -1,148 +1,327 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Plus, Power, PowerOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import DataTablesHeader from "@/components/tables/DataTablesHeader";
-import DataTablesToolbar from "@/components/tables/DataTablesToolbar";
-import DataTablesFooter from "@/components/tables/DataTablesFooter";
-import DataTablesContent from "@/components/tables/DataTablesContent";
-import DataTablesPagination from "@/components/tables/DataTablesPagination";
-import DataTablesLoading from "@/components/tables/DataTablesLoading";
-import DataTablesEmpty from "@/components/tables/DataTablesEmpty";
+import DataTables from "@/components/tables/DataTables";
 import DataTablesActions from "@/components/tables/DataTablesActions";
-import { useDataTable } from "@/hooks/useDataTable";
-import { usePeople } from "@/hooks/usePeople";
-import { isForbidden } from "@/lib/authorization";
-import { PEOPLE_API_AVAILABLE } from "@/services/people.services";
-import type { PeopleViewModel } from "@/types/people";
 import DataTablesSearch from "@/components/tables/DataTablesSearch";
+import ConfirmDialogs from "@/components/dialogs/ConfirmDialogs";
+import {
+  useDeletePeople,
+  usePeopleAccess,
+  usePeopleKanwil,
+  usePeopleTable,
+} from "@/hooks/usePeople";
+import { captureSession, isCurrentSession } from "@/lib/session";
+import {
+  assertPeopleAccess,
+  checkPeopleResult,
+  peopleMessage,
+  peopleReadRejected,
+  peopleRegion,
+  peopleRequestErrors,
+  peopleRoot,
+} from "@/lib/people";
+import { PeopleWriteUncertainError } from "@/services/people.services";
+import type { People, PeopleAttempt } from "@/types/people";
+import { PeopleReadBoundary, PeopleWriteNotice } from "./PeopleFeedback";
 import PeopleAdDialog from "./PeopleAdDialog";
 import PeopleStatusDialog from "./PeopleStatusDialog";
 
 export default function PeopleList() {
-  const query = usePeople();
-  const [adOpen, setAdOpen] = useState(false),
-    [statusPerson, setStatusPerson] = useState<PeopleViewModel>();
-  const data = useMemo(
-    () => !isForbidden(query.error) ? (query.data ?? []) : [],
-    [query.data, query.error],
-  );
-  const columns = useMemo<ColumnDef<PeopleViewModel>[]>(
-    () => [
-      { id: "name", header: "Nama", accessorFn: (row) => row.name },
-      { id: "nip", header: "NIP", accessorFn: (row) => row.nip ?? "—" },
-      {
-        id: "position",
-        header: "Jabatan",
-        accessorFn: (row) => row.position ?? "—",
-      },
-      { accessorKey: "jobTitle", header: "Job Title" },
-      { accessorKey: "outletName", header: "Lokasi Outlet" },
-      { accessorKey: "outletCode", header: "Kode Outlet" },
-      {
-        id: "region",
-        header: "Kanwil",
-        accessorFn: (row) => row.regionName ?? "Belum dapat ditentukan",
-      },
-      { accessorKey: "source", header: "Source" },
-      {
-        id: "status",
-        header: "Status",
-        accessorFn: (row) => (row.active ? "Active" : "Inactive"),
-      },
-      {
-        id: "actions",
-        header: "Action",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-1">
-            <DataTablesActions
-              row={row.original}
-              variant="inline"
-              editHref={`/peopleManagement/update/${encodeURIComponent(row.original.id)}`}
-              onView={(person) => {
-                window.location.assign(
-                  `/peopleManagement/${encodeURIComponent(person.id)}`,
-                );
-              }}
-            />
+  const access = usePeopleAccess("list"),
+    router = useRouter();
+  const kanwil = usePeopleKanwil(),
+    mutation = useDeletePeople();
+  const [adOpen, setAdOpen] = useState(false);
+  const [statusPerson, setStatusPerson] = useState<People>();
+  const [selected, setSelected] = useState<{
+    person: People;
+    sessionId: number;
+  } | null>(null);
+  const [attempt, setAttempt] = useState<PeopleAttempt>(),
+    [checking, setChecking] = useState(false);
+  const [error, setError] = useState("");
+  const running = useRef(false),
+    mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const pending = mutation.isPending || checking;
+  const regions = !peopleReadRejected(kanwil.error)
+    ? (kanwil.data?.data ?? [])
+    : [];
+  const confirmDelete = async () => {
+    if (!selected || running.current || pending || attempt) return;
+    running.current = true;
+    const context = captureSession(),
+      target = selected;
+    try {
+      if (target.sessionId !== context.id) return;
+      assertPeopleAccess(context.id, "delete");
+      setError("");
+      const result = await mutation.mutateAsync(target.person.id);
+      if (!mounted.current || !isCurrentSession(context)) return;
+      setSelected(null);
+      const message = peopleMessage(
+        result.response.message,
+        "People berhasil dihapus.",
+      );
+      if (result.synchronizationFailed)
+        toast.warning(
+          message +
+            " Penghapusan terkonfirmasi, tetapi sinkronisasi tampilan gagal.",
+        );
+      else toast.success(message);
+    } catch (failure: unknown) {
+      if (!mounted.current || !isCurrentSession(context)) return;
+      setSelected(null);
+      if (failure instanceof PeopleWriteUncertainError)
+        setAttempt({
+          operation: "delete",
+          id: target.person.id,
+          payload: {},
+          message: failure.message,
+        });
+      else setError(peopleRequestErrors(failure).root);
+    } finally {
+      running.current = false;
+    }
+  };
+  const check = async () => {
+    if (!attempt || running.current) return;
+    running.current = true;
+    setChecking(true);
+    const context = captureSession(),
+      snapshot = attempt;
+    try {
+      const message = await checkPeopleResult(snapshot);
+      if (mounted.current && isCurrentSession(context))
+        setAttempt({ ...snapshot, message });
+    } catch {
+      if (mounted.current && isCurrentSession(context))
+        setAttempt({
+          ...snapshot,
+          message:
+            "Pemeriksaan gagal atau ditolak. Hasil sebelumnya masih belum pasti.",
+        });
+    } finally {
+      running.current = false;
+      if (mounted.current && isCurrentSession(context)) setChecking(false);
+    }
+  };
+  const columns: ColumnDef<People>[] = [
+    { accessorKey: "name", header: "Nama" },
+    {
+      accessorKey: "nip",
+      header: "NIP",
+      cell: ({ row }) => row.original.nip ?? "—",
+    },
+    {
+      accessorKey: "position",
+      header: "Jabatan",
+      cell: ({ row }) => row.original.position ?? "—",
+    },
+    {
+      id: "jobTitle",
+      header: "Job Title",
+      accessorFn: (person) => person.job_title?.job_title ?? "—",
+    },
+    {
+      id: "outlet",
+      header: "Lokasi Outlet",
+      accessorFn: (person) => person.outlet?.name ?? "—",
+    },
+    {
+      id: "outletCode",
+      header: "Kode Outlet",
+      accessorFn: (person) => person.outlet?.code ?? "—",
+    },
+    {
+      id: "region",
+      header: "Kanwil",
+      accessorFn: (person) => peopleRegion(person, regions),
+    },
+    {
+      id: "source",
+      header: "Source",
+      accessorFn: (person) => (person.source === "ad" ? "AD" : "Manual"),
+    },
+    {
+      id: "status",
+      header: "Status",
+      accessorFn: (person) => (person.is_active ? "Active" : "Inactive"),
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1">
+          <DataTablesActions
+            row={row.original}
+            variant="inline"
+            onView={
+              access.can("view")
+                ? (person) => {
+                    if (access.can("view"))
+                      router.push(peopleRoot + "/" + person.id);
+                  }
+                : undefined
+            }
+            editHref={
+              access.can("view") && access.can("update")
+                ? peopleRoot + "/update/" + row.original.id
+                : undefined
+            }
+            onDelete={
+              access.can("delete") && !pending && !attempt
+                ? (person) => {
+                    if (!running.current && access.can("delete"))
+                      setSelected({ person, sessionId: captureSession().id });
+                  }
+                : undefined
+            }
+          />
+          {access.can("update") && (
             <Button
-              variant="outline"
-              onClick={() => setStatusPerson(row.original)}
+              type="button"
+              variant="ghost"
+              size="icon"
+              disabled={pending || !!attempt}
+              title={
+                row.original.is_active
+                  ? "Nonaktifkan People"
+                  : "Aktifkan People"
+              }
+              aria-label={
+                (row.original.is_active ? "Nonaktifkan " : "Aktifkan ") +
+                row.original.name
+              }
+              onClick={() => {
+                if (!running.current && access.can("update"))
+                  setStatusPerson(row.original);
+              }}
             >
-              {row.original.active ? "Inactive" : "Active"}
+              {row.original.is_active ? (
+                <PowerOff className="h-4 w-4 text-amber-600" />
+              ) : (
+                <Power className="h-4 w-4 text-green-600" />
+              )}
             </Button>
-          </div>
-        ),
-      },
-    ],
-    [],
-  );
-  const { table, globalFilter, setGlobalFilter } = useDataTable({ data, columns });
-  // Row identity is People ID; sorting/filtering never substitutes the row index/name.
-  table.setOptions((previous) => ({ ...previous, getRowId: (row) => row.id }));
+          )}
+        </div>
+      ),
+    },
+  ];
+  const { table, query, search, setSearch, searchPending } =
+    usePeopleTable(columns);
   return (
-    <div className="space-y-5">
-      <div className="space-y-4 rounded-xl border bg-background p-4 shadow-sm">
-        <DataTablesHeader
-          title="People Management"
-          actions={
+    <PeopleReadBoundary
+      data={query.data}
+      error={query.error}
+      fetching={query.isFetching}
+      retry={() => {
+        void query.refetch();
+      }}
+    >
+      {error && <p role="alert">{error}</p>}
+      {!!kanwil.error && (
+        <p role="alert" className="text-sm">
+          Informasi Kanwil gagal dimuat.{" "}
+          <Button
+            variant="outline"
+            disabled={kanwil.isFetching}
+            onClick={() => {
+              void kanwil.refetch();
+            }}
+          >
+            Coba lagi
+          </Button>
+        </p>
+      )}
+      {attempt && (
+        <PeopleWriteNotice
+          attempt={attempt}
+          pending={pending}
+          onCheck={() => {
+            void check();
+          }}
+        />
+      )}
+      <DataTables
+        table={table}
+        title="People Management"
+        loading={query.isPlaceholderData || searchPending}
+        toolbar={
+          <DataTablesSearch
+            value={search}
+            onChange={setSearch}
+            placeholder="Cari nama atau NIP..."
+          />
+        }
+        actions={
+          access.can("create") && (
             <div className="flex flex-wrap gap-2">
               <Button
-                className="bg-blue-600 text-white hover:bg-blue-700"
+                className="bg-blue-600 hover:bg-blue-700"
                 onClick={() => setAdOpen(true)}
               >
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Add from User AD
               </Button>
-              <Button
-                asChild
-                className="bg-blue-600 text-white hover:bg-blue-700"
-              >
-                <Link href="/peopleManagement/create">
-                  <Plus className="mr-2 h-4 w-4" />
+              <Button asChild className="bg-blue-600 hover:bg-blue-700">
+                <Link href={peopleRoot + "/create"}>
+                  <Plus className="h-4 w-4" />
                   Add Manually
                 </Link>
               </Button>
             </div>
-          }
-        />
-        <DataTablesToolbar>
-          <DataTablesSearch
-            value={globalFilter}
-            onChange={(value) => {
-              setGlobalFilter(value);
-              table.setPageIndex(0);
-            }}
-            placeholder="Search people..."
-          />
-        </DataTablesToolbar>
-        {query.error && (
-          <div role="alert">
-            Pemuatan People gagal; data tidak dianggap kosong.{" "}
-            {PEOPLE_API_AVAILABLE && (
-              <Button onClick={() => void query.refetch()}>Coba lagi</Button>
-            )}
-          </div>
-        )}
-        {PEOPLE_API_AVAILABLE && query.isPending ? (
-          <DataTablesLoading columns={columns.length} />
-        ) : table.getRowModel().rows.length > 0 ? (
-          <DataTablesContent table={table} />
-        ) : !query.error ? <DataTablesEmpty /> : null}
-        <DataTablesFooter>
-          <DataTablesPagination table={table} />
-        </DataTablesFooter>
-      </div>
-      {adOpen && <PeopleAdDialog onClose={() => setAdOpen(false)} />}
-      {statusPerson && (
+          )
+        }
+      />
+      <ConfirmDialogs
+        open={
+          !!selected &&
+          selected.sessionId === captureSession().id &&
+          access.can("delete")
+        }
+        onOpenChange={(open) => {
+          if (!open && !running.current && !pending) setSelected(null);
+        }}
+        title="Hapus People?"
+        description={
+          'Apakah Anda yakin ingin menghapus People "' +
+          (selected?.person.name ?? "") +
+          '"?'
+        }
+        confirmText="Hapus"
+        cancelText="Tidak"
+        loadingText="Menghapus..."
+        closeOnConfirm={false}
+        loading={pending}
+        onConfirm={() => {
+          void confirmDelete();
+        }}
+      />
+      {adOpen && access.can("create") && (
+        <PeopleAdDialog onClose={() => setAdOpen(false)} />
+      )}
+      {statusPerson && access.can("update") && (
         <PeopleStatusDialog
+          key={captureSession().id + ":" + statusPerson.id}
           person={statusPerson}
           onClose={() => setStatusPerson(undefined)}
+          onUncertain={setAttempt}
         />
       )}
-    </div>
+    </PeopleReadBoundary>
   );
 }

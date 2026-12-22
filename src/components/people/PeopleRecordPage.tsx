@@ -1,37 +1,46 @@
 "use client";
+
+import { Fragment } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import PeopleSelect from "./PeopleSelect";
-import { AccessDenied } from "@/components/auth/AccessGuard";
-import { usePeopleDetail } from "@/hooks/usePeople";
+import { usePeopleAccess, usePeopleDetail, usePeopleKanwil } from "@/hooks/usePeople";
 import { useSessionQuery } from "@/hooks/useAuth";
-import { isForbidden } from "@/lib/authorization";
-import { PEOPLE_API_AVAILABLE } from "@/services/people.services";
+import { isValidEntityId } from "@/lib/managementApi";
+import { peopleReadRejected, peopleRegion, peopleRoot } from "@/lib/people";
+import type { People } from "@/types/people";
 import UpdatePeopleForm from "./UpdatePeopleForm";
+import { PeopleReadBoundary } from "./PeopleFeedback";
 
-// Record loading boundary only; create and update workflow forms remain independent.
-export default function PeopleRecordPage({ children }: { children?: (person: NonNullable<ReturnType<typeof usePeopleDetail>["data"]>) => React.ReactNode }) {
-  const params = useParams<{ id: string }>(), session = useSessionQuery();
-  const id = typeof params.id === "string" ? params.id : "";
+export default function PeopleRecordPage({ children }: { children?: (person: People) => ReactNode }) {
+  const params = useParams(), session = useSessionQuery();
+  const id = typeof params.id === "string" && /^[1-9]\d*$/.test(params.id) ? Number(params.id) : NaN;
   const query = usePeopleDetail(id);
-  if (!PEOPLE_API_AVAILABLE) return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">Update People</h1>
-      <p className="text-sm text-muted-foreground">Data People belum dapat dimuat. Field dinonaktifkan sampai detail dari backend tersedia.</p>
-      <Card className="rounded-2xl bg-white shadow-lg"><CardContent className="p-6">
-        <fieldset disabled className="grid gap-4 md:grid-cols-2">
-          {["Nama", "NIP"].map(label => <div key={label} className="space-y-1"><label htmlFor={`unavailable-${label}`} className="text-sm">{label}</label><Input id={`unavailable-${label}`} disabled /></div>)}
-          {["Job Title", "Lokasi Outlet", "Kode Outlet", "Status"].map(label => <PeopleSelect key={label} id={`unavailable-${label.replaceAll(" ", "-")}`} label={label} value="" onChange={() => {}} options={[]} disabled />)}
-        </fieldset>
-      </CardContent></Card>
-      <div className="flex justify-end gap-4"><Button asChild className="min-w-28 bg-gray-200 text-black hover:bg-gray-300"><Link href="/peopleManagement">Cancel</Link></Button><Button disabled className="min-w-28 bg-blue-600 text-white hover:bg-blue-700" title="API detail dan update People belum tersedia">Save</Button></div>
-    </div>
-  );
-  if (isForbidden(query.error)) return <AccessDenied />;
-  if (!query.data) return <div role="status">{query.error ? <><p>Detail belum dapat dimuat.</p><Button onClick={() => void query.refetch()}>Coba lagi</Button></> : "Memuat People..."}</div>;
-  if (query.data.id !== id) return <p role="alert">Detail tidak sesuai People ID.</p>;
-  return <div>{query.error && <div role="alert">Pembaruan data gagal; draft dipertahankan. <Button disabled={query.isFetching} onClick={() => void query.refetch()}>Coba lagi</Button></div>}<div key={`${session.id}:${id}`}>{children ? children(query.data) : <UpdatePeopleForm person={query.data} />}</div></div>;
+  if (!isValidEntityId(id)) return <p role="alert">People ID tidak valid.</p>;
+  return <PeopleReadBoundary data={query.data} error={query.error} fetching={query.isFetching} retry={() => { void query.refetch(); }}>
+    {query.data?.data.id === id && <Fragment key={session.id + ":" + id}>
+      {children ? children(query.data.data) : <UpdatePeopleForm person={query.data.data} />}
+    </Fragment>}
+  </PeopleReadBoundary>;
+}
+export function PeopleDetailPage() {
+  const access = usePeopleAccess("view"), kanwil = usePeopleKanwil(access.allowed);
+  const regions = !peopleReadRejected(kanwil.error) ? kanwil.data?.data ?? [] : [];
+  return <PeopleRecordPage>{(person) => <div className="space-y-6">
+    <Button asChild variant="outline"><Link href={peopleRoot}>Kembali</Link></Button>
+    <h1 className="text-2xl font-semibold">Detail People</h1>
+    <dl className="grid gap-6 rounded-lg border p-6 md:grid-cols-2">
+      {[
+        ["Nama", person.name], ["NIP", person.nip], ["Jabatan", person.position],
+        ["Job Title", person.job_title?.job_title], ["Lokasi Outlet", person.outlet?.name],
+        ["Kode Outlet", person.outlet?.code], ["Organisasi Outlet", person.outlet?.organization_unit?.name],
+        ["Kanwil", peopleRegion(person, regions)], ["Source", person.source === "ad" ? "AD" : "Manual"],
+        ["Status", person.is_active ? "Active" : "Inactive"],
+      ].map(([label, value]) => <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="break-words">{value ?? "—"}</dd></div>)}
+    </dl>
+    {access.can("update") && <Button asChild className="bg-blue-600 hover:bg-blue-700">
+      <Link href={peopleRoot + "/update/" + person.id}>Edit People</Link>
+    </Button>}
+  </div>}</PeopleRecordPage>;
 }

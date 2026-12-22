@@ -1,40 +1,69 @@
-// FE planning models only. These are NOT a verified backend wire contract.
-export const PEOPLE_JOB_TITLES = ["Customer Service", "Teller", "Loan Service", "Satpam"] as const;
-export type PeopleJobTitle = (typeof PEOPLE_JOB_TITLES)[number];
-export type PeopleSource = "AD" | "Manual";
-export interface PeopleViewModel {
-  id: string;
+import type { ApiResponse } from "@/types/common";
+
+export type PeopleSource = "manual" | "ad";
+export type PeopleAction = "list" | "view" | "create" | "update" | "delete";
+export interface PeopleOrganization {
+  id: number;
+  parent_id: number | null;
+  name: string;
+  unit_type: string;
+}
+export interface PeopleJobTitle {
+  id: number;
+  job_title: string | null;
+  is_active: boolean;
+  deleted_at?: string | null;
+}
+export interface PeopleOutlet {
+  id: number;
+  name: string;
+  code: string;
+  is_active: boolean;
+  deleted_at?: string | null;
+  organization_unit: PeopleOrganization | null;
+}
+export interface PeopleKanwil {
+  id: number;
+  name: string;
+  code: string;
+}
+export interface People {
+  id: number;
   name: string;
   nip: string | null;
   position: string | null;
-  jobTitle: PeopleJobTitle;
-  outletId: number;
-  outletName: string;
-  outletCode: string;
-  regionId: number | null;
-  regionName: string | null;
+  job_title_id: number;
+  outlet_id: number;
   source: PeopleSource;
-  active: boolean;
+  is_active: boolean;
+  job_title: PeopleJobTitle | null;
+  outlet: PeopleOutlet | null;
 }
-export interface PeopleFilters {
-  search: string;
-  jobTitle: string;
-  regionId: string;
-  outletId: string;
-  source: string;
-  status: string;
-}
-export interface PeopleInquiryResult {
-  nip: string;
+export interface PeopleRequest {
   name: string;
+  nip: string | null;
   position: string | null;
-  placement: string;
-  outletCode: string;
-  duplicate: boolean;
-  matchedOutlet: { id: number; name: string; active: boolean } | null;
+  job_title_id: number;
+  outlet_id: number;
+  is_active: boolean;
 }
-export type PeopleInquiryState =
-  | { status: "idle" | "unavailable"; nip: string }
-  | { status: "searching"; nip: string; requestId: number }
-  | { status: "found" | "duplicate" | "mapping-failed" | "outlet-inactive"; nip: string; result: PeopleInquiryResult }
-  | { status: "not-found" | "failed"; nip: string };
+export interface PeopleListParams {
+  page: number;
+  perPage: number;
+  search?: string;
+}
+export interface PeoplePagination {
+  current_page: number;
+  per_page: number;
+  total: number;
+  last_page: number;
+}
+export type PeopleListResponse = Omit<ApiResponse<People[]>, "pagination"> & {
+  pagination: PeoplePagination;
+};
+export interface PeopleAttempt {
+  operation: "create" | "update" | "delete";
+  id?: number;
+  payload: Partial<PeopleRequest>;
+  message: string;
+}

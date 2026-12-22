@@ -32,6 +32,11 @@ export const ACCESS = {
   jobTitleCreate: ["job-title.create"],
   jobTitleUpdate: ["job-title.view", "job-title.update"],
   jobTitleDelete: ["job-title.delete"],
+  peopleList: ["people.viewAny"],
+  peopleDetail: ["people.view"],
+  peopleCreate: ["people.create"],
+  peopleUpdate: ["people.update"],
+  peopleDelete: ["people.delete"],
   // Verified catalog codes. BE Outlet routes still need permission enforcement.
   outletList: ["outlet.viewAny"],
   outletDetail: ["outlet.view"],
@@ -110,6 +115,10 @@ export function getRoutePermissions(
   const path = pathname.replace(/\/+$/, "");
   if (path === "/dashboard") return ACCESS.dashboard;
   if (path === "/auditTrail") return ACCESS.auditList;
+  if (path === "/peopleManagement") return ACCESS.peopleList;
+  if (path === "/peopleManagement/create") return ACCESS.peopleCreate;
+  if (/^\/peopleManagement\/update\/[^/]+$/.test(path)) return [...ACCESS.peopleDetail, ...ACCESS.peopleUpdate];
+  if (/^\/peopleManagement\/[^/]+$/.test(path)) return ACCESS.peopleDetail;
   if (path === "/jobTitle") return ACCESS.jobTitleList;
   if (path === "/jobTitle/create") return ACCESS.jobTitleCreate;
   if (/^\/jobTitle\/update\/[^/]+$/.test(path)) return ACCESS.jobTitleUpdate;

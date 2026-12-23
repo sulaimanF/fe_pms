@@ -17,6 +17,7 @@ import {
   usePeopleKanwil,
   usePeopleTable,
 } from "@/hooks/usePeople";
+import { ACCESS } from "@/lib/authorization";
 import { captureSession, isCurrentSession } from "@/lib/session";
 import {
   assertPeopleAccess,
@@ -34,7 +35,7 @@ import PeopleAdDialog from "./PeopleAdDialog";
 import PeopleStatusDialog from "./PeopleStatusDialog";
 
 export default function PeopleList() {
-  const access = usePeopleAccess("list"),
+  const access = usePeopleAccess(ACCESS.peopleList),
     router = useRouter();
   const kanwil = usePeopleKanwil(),
     mutation = useDeletePeople();
@@ -66,7 +67,7 @@ export default function PeopleList() {
       target = selected;
     try {
       if (target.sessionId !== context.id) return;
-      assertPeopleAccess(context.id, "delete");
+      assertPeopleAccess(context.id, ACCESS.peopleDelete);
       setError("");
       const result = await mutation.mutateAsync(target.person.id);
       if (!mounted.current || !isCurrentSession(context)) return;
@@ -169,28 +170,28 @@ export default function PeopleList() {
             row={row.original}
             variant="inline"
             onView={
-              access.can("view")
+              access.can(ACCESS.peopleDetail)
                 ? (person) => {
-                    if (access.can("view"))
+                    if (access.can(ACCESS.peopleDetail))
                       router.push(peopleRoot + "/" + person.id);
                   }
                 : undefined
             }
             editHref={
-              access.can("view") && access.can("update")
+              access.can(ACCESS.peopleDetail) && access.can(ACCESS.peopleUpdate)
                 ? peopleRoot + "/update/" + row.original.id
                 : undefined
             }
             onDelete={
-              access.can("delete") && !pending && !attempt
+              access.can(ACCESS.peopleDelete) && !pending && !attempt
                 ? (person) => {
-                    if (!running.current && access.can("delete"))
+                    if (!running.current && access.can(ACCESS.peopleDelete))
                       setSelected({ person, sessionId: captureSession().id });
                   }
                 : undefined
             }
           />
-          {access.can("update") && (
+          {access.can(ACCESS.peopleUpdate) && (
             <Button
               type="button"
               variant="ghost"
@@ -206,7 +207,7 @@ export default function PeopleList() {
                 row.original.name
               }
               onClick={() => {
-                if (!running.current && access.can("update"))
+                if (!running.current && access.can(ACCESS.peopleUpdate))
                   setStatusPerson(row.original);
               }}
             >
@@ -268,7 +269,7 @@ export default function PeopleList() {
           />
         }
         actions={
-          access.can("create") && (
+          access.can(ACCESS.peopleCreate) && (
             <div className="flex flex-wrap gap-2">
               <Button
                 className="bg-blue-600 hover:bg-blue-700"
@@ -291,7 +292,7 @@ export default function PeopleList() {
         open={
           !!selected &&
           selected.sessionId === captureSession().id &&
-          access.can("delete")
+          access.can(ACCESS.peopleDelete)
         }
         onOpenChange={(open) => {
           if (!open && !running.current && !pending) setSelected(null);
@@ -311,10 +312,10 @@ export default function PeopleList() {
           void confirmDelete();
         }}
       />
-      {adOpen && access.can("create") && (
+      {adOpen && access.can(ACCESS.peopleCreate) && (
         <PeopleAdDialog onClose={() => setAdOpen(false)} />
       )}
-      {statusPerson && access.can("update") && (
+      {statusPerson && access.can(ACCESS.peopleUpdate) && (
         <PeopleStatusDialog
           key={captureSession().id + ":" + statusPerson.id}
           person={statusPerson}

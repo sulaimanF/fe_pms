@@ -123,6 +123,11 @@ export default function PeopleFields({
         <p role="alert" className="text-sm text-red-600">
           {form.formState.errors.jobTitleId?.message}
         </p>
+        {lookups.allowed && !lookups.titles.error && lookups.titles.isPending && (
+          <p role="status" className="text-sm">
+            Memuat Job Title...
+          </p>
+        )}
       </div>
       <div className="space-y-1">
         <Controller
@@ -146,6 +151,11 @@ export default function PeopleFields({
         <p role="alert" className="text-sm text-red-600">
           {form.formState.errors.outletId?.message}
         </p>
+        {lookups.allowed && !lookups.outlets.error && lookups.outlets.isPending && (
+          <p role="status" className="text-sm">
+            Memuat Outlet...
+          </p>
+        )}
       </div>
       <Controller
         control={form.control}
@@ -209,11 +219,7 @@ export default function PeopleFields({
                 Coba lagi
               </Button>
             </div>
-          ) : query.isPending ? (
-            <p key={label} role="status" className="text-sm">
-              Memuat {label}...
-            </p>
-          ) : query.data?.data.length === 0 ? (
+          ) : !query.isPending && query.data?.data.length === 0 ? (
             <p key={label} className="text-sm">
               Tidak ada {label} aktif yang tersedia.
             </p>

@@ -19,6 +19,7 @@ import {
   peopleRequestErrors,
   peopleRoot,
 } from "@/lib/people";
+import { ACCESS } from "@/lib/authorization";
 import { captureSession, isCurrentSession } from "@/lib/session";
 import { PeopleWriteUncertainError } from "@/services/people.services";
 import {
@@ -32,7 +33,7 @@ import PeopleFields from "./PeopleFields";
 import { applyPeopleErrors, PeopleWriteNotice } from "./PeopleFeedback";
 
 export default function CreateManualPeopleForm() {
-  const access = usePeopleAccess("create"),
+  const access = usePeopleAccess(ACCESS.peopleCreate),
     lookups = usePeopleLookups(access.allowed);
   const mutation = useCreatePeople(),
     router = useRouter();
@@ -58,7 +59,7 @@ export default function CreateManualPeopleForm() {
     const context = captureSession(),
       payload = buildPeople(values);
     try {
-      assertPeopleAccess(context.id, "create");
+      assertPeopleAccess(context.id, ACCESS.peopleCreate);
       form.clearErrors();
       if (
         !lookups.allowed ||

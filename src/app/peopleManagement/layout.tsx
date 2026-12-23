@@ -1,4 +1,5 @@
 "use client";
+
 import PeopleAccessGuard from "@/components/people/PeopleAccessGuard";
 import AppSidebar from "@/components/layout/AppSidebar";
 import AppHeader from "@/components/layout/AppHeader";

@@ -117,7 +117,8 @@ export function getRoutePermissions(
   if (path === "/auditTrail") return ACCESS.auditList;
   if (path === "/peopleManagement") return ACCESS.peopleList;
   if (path === "/peopleManagement/create") return ACCESS.peopleCreate;
-  if (/^\/peopleManagement\/update\/[^/]+$/.test(path)) return [...ACCESS.peopleDetail, ...ACCESS.peopleUpdate];
+  if (/^\/peopleManagement\/update\/[^/]+$/.test(path))
+    return [...ACCESS.peopleDetail, ...ACCESS.peopleUpdate];
   if (/^\/peopleManagement\/[^/]+$/.test(path)) return ACCESS.peopleDetail;
   if (path === "/jobTitle") return ACCESS.jobTitleList;
   if (path === "/jobTitle/create") return ACCESS.jobTitleCreate;
@@ -132,7 +133,8 @@ export function getRoutePermissions(
   if (path === "/outletManagement") return ACCESS.outletList;
   // The create entry selects an entity; each independent form has its own permission guard.
   if (path === "/outletManagement/create") return ACCESS.dashboard;
-  if (/^\/outletManagement\/organization\/update\/[^/]+$/.test(path)) return ACCESS.organizationUpdate;
+  if (/^\/outletManagement\/organization\/update\/[^/]+$/.test(path))
+    return ACCESS.organizationUpdate;
   if (/^\/outletManagement\/update\/[^/]+$/.test(path))
     return ACCESS.outletUpdate;
   return null;

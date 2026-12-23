@@ -9,6 +9,8 @@ import type {
   PaginationState,
 } from "@tanstack/react-table";
 import { useAuthorization } from "@/hooks/useAuthorization";
+import { ACCESS } from "@/lib/authorization";
+import type { AccessRequirement } from "@/lib/authorization";
 import { useSessionQuery } from "@/hooks/useAuth";
 import { assertSession, requestInSession } from "@/lib/session";
 import { sessionQueryKey } from "@/lib/queryClient";
@@ -16,6 +18,7 @@ import { isValidEntityId } from "@/lib/managementApi";
 import {
   assertPeopleAccess,
   canPeople,
+  hasPeopleRole,
   nextPeopleRoleExpiry,
   peopleReadRejected,
 } from "@/lib/people";
@@ -32,14 +35,13 @@ import {
 } from "@/services/people.services";
 import type {
   People,
-  PeopleAction,
   PeopleListParams,
   PeopleListResponse,
   PeopleRequest,
 } from "@/types/people";
 
-export function usePeopleAccess(action: PeopleAction = "list") {
-  const access = useAuthorization();
+export function usePeopleAccess(required: AccessRequirement = ACCESS.peopleList) {
+  const access = useAuthorization(required);
   const [tick, refresh] = useReducer((value: number) => value + 1, 0);
   const expiresAt = access.allowed ? nextPeopleRoleExpiry() : Infinity;
   useEffect(() => {
@@ -52,13 +54,13 @@ export function usePeopleAccess(action: PeopleAction = "list") {
   }, [expiresAt, tick]);
   return {
     ...access,
-    allowed: access.allowed && canPeople(action),
+    allowed: access.allowed && hasPeopleRole(required),
     can: canPeople,
   };
 }
 export function usePeople(params: PeopleListParams) {
   const session = useSessionQuery(),
-    access = usePeopleAccess("list");
+    access = usePeopleAccess(ACCESS.peopleList);
   return useQuery<PeopleListResponse>({
     ...session,
     queryKey: sessionQueryKey(session.id, "people", "list", params),
@@ -75,28 +77,28 @@ export function usePeople(params: PeopleListParams) {
     },
     queryFn: ({ signal }) =>
       requestInSession(session.id, () => {
-        assertPeopleAccess(session.id, "list");
+        assertPeopleAccess(session.id, ACCESS.peopleList);
         return getPeople(params, signal);
       }),
   });
 }
 export function usePeopleDetail(id: number) {
   const session = useSessionQuery(),
-    access = usePeopleAccess("view");
+    access = usePeopleAccess(ACCESS.peopleDetail);
   return useQuery({
     ...session,
     queryKey: sessionQueryKey(session.id, "people", "detail", id),
     enabled: session.enabled && access.allowed && isValidEntityId(id),
     queryFn: ({ signal }) =>
       requestInSession(session.id, () => {
-        assertPeopleAccess(session.id, "view");
+        assertPeopleAccess(session.id, ACCESS.peopleDetail);
         return getPeopleById(id, signal);
       }),
   });
 }
 export function usePeopleLookups(enabled = true) {
   const session = useSessionQuery(),
-    access = usePeopleAccess("list");
+    access = usePeopleAccess(ACCESS.peopleList);
   const ready = session.enabled && access.allowed && enabled;
   const titles = useQuery({
     ...session,
@@ -104,7 +106,7 @@ export function usePeopleLookups(enabled = true) {
     enabled: ready,
     queryFn: ({ signal }) =>
       requestInSession(session.id, () => {
-        assertPeopleAccess(session.id, "list");
+        assertPeopleAccess(session.id, ACCESS.peopleList);
         return getPeopleJobTitles(signal);
       }),
   });
@@ -114,7 +116,7 @@ export function usePeopleLookups(enabled = true) {
     enabled: ready,
     queryFn: ({ signal }) =>
       requestInSession(session.id, () => {
-        assertPeopleAccess(session.id, "list");
+        assertPeopleAccess(session.id, ACCESS.peopleList);
         return getPeopleOutlets(signal);
       }),
   });
@@ -122,14 +124,14 @@ export function usePeopleLookups(enabled = true) {
 }
 export function usePeopleKanwil(enabled = true) {
   const session = useSessionQuery(),
-    access = usePeopleAccess("list");
+    access = usePeopleAccess(ACCESS.peopleList);
   return useQuery({
     ...session,
     queryKey: sessionQueryKey(session.id, "people", "lookup", "kanwil"),
     enabled: session.enabled && access.allowed && enabled,
     queryFn: ({ signal }) =>
       requestInSession(session.id, () => {
-        assertPeopleAccess(session.id, "list");
+        assertPeopleAccess(session.id, ACCESS.peopleList);
         return getPeopleKanwil(signal);
       }),
   });
@@ -226,6 +228,7 @@ export function usePeopleTable(columns: ColumnDef<People>[]) {
   };
 }
 function usePeopleMutation<I>(
+  required: AccessRequirement,
   action: "create" | "update" | "delete",
   execute: (input: I) => ReturnType<typeof createPeople>,
 ) {
@@ -242,7 +245,7 @@ function usePeopleMutation<I>(
       busy.current = true;
       try {
         const response = await requestInSession(session.id, () => {
-          assertPeopleAccess(session.id, action);
+          assertPeopleAccess(session.id, required);
           return execute(input);
         });
         const id =
@@ -289,9 +292,11 @@ function usePeopleMutation<I>(
     },
   });
 }
-export const useCreatePeople = () => usePeopleMutation("create", createPeople);
+export const useCreatePeople = () =>
+  usePeopleMutation(ACCESS.peopleCreate, "create", createPeople);
 export const useUpdatePeople = (id: number) =>
-  usePeopleMutation("update", (payload: Partial<PeopleRequest>) =>
+  usePeopleMutation(ACCESS.peopleUpdate, "update", (payload: Partial<PeopleRequest>) =>
     updatePeople(id, payload),
   );
-export const useDeletePeople = () => usePeopleMutation("delete", deletePeople);
+export const useDeletePeople = () =>
+  usePeopleMutation(ACCESS.peopleDelete, "delete", deletePeople);

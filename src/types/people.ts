@@ -1,7 +1,6 @@
 import type { ApiResponse } from "@/types/common";
 
 export type PeopleSource = "manual" | "ad";
-export type PeopleAction = "list" | "view" | "create" | "update" | "delete";
 export interface PeopleOrganization {
   id: number;
   parent_id: number | null;
